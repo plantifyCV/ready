@@ -360,7 +360,7 @@ addEventListener("claude:export",e=>e.detail.setRows("#sections",S.flatMap(s=>s.
 <script>
 {
 /* Optional: paste a Mapbox PUBLIC token (starts with pk.) to use Mapbox's outdoors basemap.
-   Leave as is to use the free CARTO basemap. Restrict the token to your GitHub Pages address. */
+   Leave empty to use the free OpenStreetMap basemap. Restrict the token to your GitHub Pages address. */
 const MAPBOX_TOKEN="";
 
 const COL={c:"#2f6b3f",s:"#1f6b8c",b:"#c27c12"};
@@ -435,7 +435,7 @@ function init(){
   map=L.map("map",{scrollWheelZoom:false,dragging:!touch,tap:false}).setView([37.675,-122.085],12);
   const base=MAPBOX_TOKEN.startsWith("pk.")
    ?L.tileLayer("https://api.mapbox.com/styles/v1/mapbox/outdoors-v12/tiles/{z}/{x}/{y}?access_token="+MAPBOX_TOKEN,{tileSize:512,zoomOffset:-1,maxZoom:19,attribution:'© <a href="https://www.mapbox.com/about/maps/">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'})
-   :L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'});
+   :L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
   base.addTo(map);
   flood=L.tileLayer.wms("https://hazards.fema.gov/arcgis/services/public/NFHL/MapServer/WMSServer",{layers:"28",format:"image/png",transparent:true,minZoom:12,opacity:.5,attribution:"FEMA"});
   radar=L.tileLayer("https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png",{opacity:.6,attribution:"NEXRAD via IEM"});
