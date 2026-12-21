@@ -2,7 +2,7 @@
 
 A community guide from [Plantify](https://www.plantify.org/) for the 2026–27 El Niño winter in Hayward, San Leandro, San Lorenzo, Castro Valley and up Crow Canyon. It gathers emergency alerts, shelters and charging centers, sandbag sites, live conditions, prep tips and the nature-based work protecting our shoreline, all in one place.
 
-- **Live site:** https://plantifycv.github.io/elnino26-27/
+- **Live site:** https://plantifycv.github.io/ready/
 - **On Plantify's website:** embedded on the [Hayward–Eden Shoreline page](https://www.plantify.org/hayward-eden-shoreline.html)
 
 This page explains how to update the site without being a programmer. Most changes only mean editing one small text file.
@@ -101,7 +101,7 @@ The same file also controls:
 - **`season`**: the hero headline and intro. Until `season.until` it says "Ready for El Niño"; after that it switches to the `after` wording ("Ready for storms"), so the site becomes an everyday emergency guide.
 - **`workshop_until`**: the last day the "Missed the workshop?" recap shows. After that, the recap is removed and the hero's second button becomes "Find help near you."
 
-**Preview a future date:** add `?today=2027-06-01` to the end of the page address (for example `https://plantifycv.github.io/elnino26-27/?today=2027-06-01`) to see exactly what the page will look like that day.
+**Preview a future date:** add `?today=2027-06-01` to the end of the page address (for example `https://plantifycv.github.io/ready/?today=2027-06-01`) to see exactly what the page will look like that day.
 
 The "Live now" tide box already shows the highest tide in the next 30 days straight from NOAA, so king tides are covered every year without anyone typing dates.
 
