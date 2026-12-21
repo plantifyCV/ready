@@ -23,7 +23,7 @@
     {"tag":"help","name":"211 Alameda County","about":"Disaster services and relief: shelter, food, utility help. Dial 211 or text your ZIP to 898211.","url":"https://211alamedacounty.org/disasters-storms/disaster-services-and-relief/","urgent":true},
     {"tag":"help","name":"Report flooding","about":"Unincorporated areas: Alameda County Public Works, 510-670-5500. Use 911 only for true emergencies.","url":"https://www.acpwa.org/prepare-for-winter-storms","urgent":true},
     {"tag":"help","name":"San Leandro city services","about":"Public Works and storm info for San Leandro residents, 510-577-3440.","url":"https://www.sanleandro.org"},
-    {"tag":"roads","name":"Alameda County road closures","about":"Live list for unincorporated roads like Crow Canyon, Redwood and Palomares.","url":"https://roadclosures.acgov.org/","urgent":true},
+    {"tag":"roads","name":"Alameda County road closures","about":"Live map of closures and detours on unincorporated roads like Crow Canyon, Redwood and Palomares.","url":"https://gap.acgov.org/oes_road_closures_conditions/","urgent":true},
     {"tag":"roads","name":"Caltrans QuickMap","about":"Highway closures and incidents on 580, 238 and 880.","url":"https://quickmap.dot.ca.gov/","urgent":true},
     {"tag":"roads","name":"PG&E outage map","about":"See and report power outages by address.","url":"https://pgealerts.alerts.pge.com/outage-tools/outage-map/","urgent":true},
     {"tag":"roads","name":"Crow Canyon Rd projects","about":"County updates on repairs between Castro Valley and the county line.","url":"https://acpwa.org/projects/2021/Crow-Canyon/CrowCanyonNew.page"},

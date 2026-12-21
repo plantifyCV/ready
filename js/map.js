@@ -13,6 +13,8 @@ const LY = [
   {k: "b", n: "Sandbags", col: COL.b, on: 0},
   {k: "radar", n: "Live radar", col: "#4aa3df", on: 1},
   {k: "alerts", n: "Weather alerts", col: "#c3342a", on: 1},
+  {k: "closures", n: "Road closures", col: "#c3342a", on: 1},
+  {k: "outages", n: "Power outages", col: "#2b2b2b", on: 0},
   {k: "flood", n: "Flood zones", col: "#5b7fd6", on: 0}
 ];
 const st = {}; LY.forEach(l => st[l.k] = !!l.on);
@@ -32,7 +34,7 @@ function drawList() {
   plist.innerHTML = P.map((p, i) => vis(p) ? `<button class="pl-i" data-i="${i}"><i style="background:${colOf(p)}"></i><div><b>${esc(p.name)}</b><span>${esc(p.address.replace(/, CA \d+$/, ""))} · ${kinds(p)}${hasPin(p) ? "" : " · Find in maps"}</span></div></button>` : "").join("");
 }
 
-let map = null, marks = [], radar, flood, alertLayer;
+let map = null, marks = [], radar, flood, alertLayer, closureLayer, outageLayer;
 plist.addEventListener("click", e => {
   const b = e.target.closest(".pl-i"); if (!b) return; const p = P[+b.dataset.i];
   if (!map || !hasPin(p)) { window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.address), "_blank"); return; }
@@ -45,28 +47,63 @@ lay.addEventListener("click", e => {
 function apply() {
   alertsEl.style.display = st.alerts ? "" : "none"; if (!map) return;
   P.forEach((p, i) => { const m = marks[i]; if (!m) return; vis(p) ? m.addTo(map) : m.remove(); });
-  [[radar, "radar"], [flood, "flood"], [alertLayer, "alerts"]].forEach(([l, k]) => { if (!l) return; st[k] ? l.addTo(map) : l.remove(); });
+  [[radar, "radar"], [flood, "flood"], [alertLayer, "alerts"], [closureLayer, "closures"], [outageLayer, "outages"]].forEach(([l, k]) => { if (!l) return; st[k] ? l.addTo(map) : l.remove(); });
 }
 
-/* Alerts from the National Weather Service, for points across the Eden Area */
-async function loadAlerts() {
-  const pts = ["37.67,-122.09", "37.70,-122.07", "37.75,-122.00"], seen = new Map();
-  try { for (const pt of pts) { const r = await fetch("https://api.weather.gov/alerts/active?point=" + pt, {headers: {Accept: "application/geo+json"}}); if (!r.ok) continue; const j = await r.json(); (j.features || []).forEach(f => seen.set(f.id, f)); } }
-  catch (e) { alertsEl.innerHTML = `<div class="al ok">Live weather alerts show on the published site. For now, check <a href="https://www.weather.gov/mtr/" target="_blank" rel="noopener">weather.gov/mtr</a>.</div>`; return; }
-  const list = [...seen.values()];
+/* ---------- Live layers. Data comes from js/live.js (ElNinoLive) ---------- */
+const when = t => new Date(t).toLocaleString([], {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"});
+
+/* Weather alerts: list above the map, shapes on the map */
+let lastAlerts = [];
+const zoneCache = new Map();
+function showAlerts(list, err) {
+  if (err) { alertsEl.innerHTML = `<div class="al ok">Live weather alerts couldn't load just now. Check <a href="https://www.weather.gov/mtr/" target="_blank" rel="noopener">weather.gov/mtr</a>.</div>`; return; }
+  lastAlerts = list;
   alertsEl.innerHTML = list.length ? list.map(f => { const p = f.properties; const end = p.ends || p.expires; return `<div class="al"><b>${esc(p.event)}</b>${esc(p.headline || "")}${end ? `<br><small>Until ${esc(new Date(end).toLocaleString([], {weekday: "short", hour: "numeric", minute: "2-digit"}))}</small>` : ""}</div>`; }).join("")
     : `<div class="al ok">No active weather alerts for the Eden Area right now. Checked ${new Date().toLocaleTimeString([], {hour: "numeric", minute: "2-digit"})}.</div>`;
-  if (!alertLayer) return; alertLayer.clearLayers(); let zf = 0;
-  for (const f of list) {
-    if (f.geometry) { alertLayer.addData(f); continue; }
-    for (const z of (f.properties.affectedZones || [])) { if (zf >= 8) break; zf++; try { const r = await fetch(z); if (r.ok) { const g = await r.json(); if (g.geometry) alertLayer.addData({type: "Feature", geometry: g.geometry, properties: {event: f.properties.event}}); } } catch (e) {} }
-  }
+  drawAlertShapes();
 }
+async function drawAlertShapes() {
+  if (!alertLayer) return;
+  const feats = [];
+  for (const f of lastAlerts) {
+    if (f.geometry) { feats.push(f); continue; }
+    for (const z of (f.properties.affectedZones || []).slice(0, 4)) {
+      if (!zoneCache.has(z)) { try { const r = await fetch(z); zoneCache.set(z, r.ok ? (await r.json()).geometry : null); } catch (e) { zoneCache.set(z, null); } }
+      const g = zoneCache.get(z); if (g) feats.push({type: "Feature", geometry: g, properties: {event: f.properties.event}});
+    }
+  }
+  alertLayer.clearLayers(); feats.forEach(f => alertLayer.addData(f));
+}
+ElNinoLive.on("alerts", showAlerts);
+
+/* County road closures and detours */
+let lastClosures = null;
+const closurePop = (p, kind) => `<b>${esc(p.street || kind)}</b><br><span style="color:#c3342a;font-weight:700">${kind}${p.reason ? " · " + esc(p.reason) : ""}${p.laneimpact ? " · " + esc(p.laneimpact) : ""}</span>${p.description ? "<br>" + esc(p.description) : ""}${p.endtime ? `<br><small>Until ${esc(when(p.endtime))}</small>` : ""}<br><small>Source: Alameda County Public Works</small>`;
+function drawClosures() {
+  if (!closureLayer || !lastClosures) return;
+  closureLayer.clearLayers();
+  L.geoJSON(lastClosures.detours, {style: {color: "#e8892b", weight: 4, dashArray: "6 6"}, onEachFeature: (f, l) => l.bindPopup(closurePop(f.properties, "Detour"))}).addTo(closureLayer);
+  L.geoJSON(lastClosures.closures, {style: {color: "#c3342a", weight: 7, opacity: .9}, onEachFeature: (f, l) => l.bindPopup(closurePop(f.properties, "Closed"))}).addTo(closureLayer);
+}
+ElNinoLive.on("closures", (c, err) => { if (!err) { lastClosures = c; drawClosures(); } });
+
+/* PG&E outages */
+let lastOutages = null;
+function drawOutages() {
+  if (!outageLayer || !lastOutages) return;
+  outageLayer.clearLayers();
+  L.geoJSON(lastOutages, {
+    pointToLayer: (f, ll) => L.circleMarker(ll, {radius: Math.min(22, 6 + Math.sqrt(+f.properties.EST_CUSTOMERS || 1)), color: "#f6d23a", weight: 2, fillColor: "#2b2b2b", fillOpacity: .85}),
+    onEachFeature: (f, l) => { const p = f.properties; l.bindPopup(`<b>Power outage</b><br>${(+p.EST_CUSTOMERS || 0).toLocaleString()} customers affected${p.OUTAGE_CAUSE ? "<br>Cause: " + esc(p.OUTAGE_CAUSE.toLowerCase()) : ""}${p.CREW_CURRENT_STATUS ? "<br>" + esc(p.CREW_CURRENT_STATUS) : ""}${p.CURRENT_ETOR ? `<br><small>Estimated back on: ${esc(when(p.CURRENT_ETOR))}</small>` : ""}<br><small>Source: PG&amp;E outage map</small>`); }
+  }).addTo(outageLayer);
+}
+ElNinoLive.on("outages", (o, err) => { if (!err) { lastOutages = o; drawOutages(); } });
 
 function initMap() {
   const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(css);
   const js = document.createElement("script"); js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
-  js.onerror = () => { msg.textContent = "The map couldn't load. The list beside it still works."; loadAlerts(); };
+  js.onerror = () => { msg.textContent = "The map couldn't load. The list beside it still works."; };
   js.onload = () => {
     msg.remove();
     const touch = matchMedia("(pointer:coarse)").matches;
@@ -79,9 +116,9 @@ function initMap() {
     radar = L.tileLayer("https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png", {opacity: .6, attribution: "NEXRAD via IEM"});
     alertLayer = L.geoJSON(null, {style: {color: "#c3342a", weight: 2, fillOpacity: .12}, onEachFeature: (f, l) => l.bindPopup(esc(f.properties.event || "Weather alert"))});
     marks = P.map(p => hasPin(p) ? L.circleMarker([p.lat, p.lng], {radius: 8, color: "#fff", weight: 2, fillColor: colOf(p), fillOpacity: 1}).bindPopup(popHTML(p)) : null);
-    apply(); loadAlerts();
+    closureLayer = L.layerGroup(); outageLayer = L.layerGroup();
+    apply(); drawAlertShapes(); drawClosures(); drawOutages();
     setInterval(() => radar.setUrl("https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png?t=" + Date.now()), 5 * 60 * 1000);
-    setInterval(loadAlerts, 10 * 60 * 1000);
     map.on("click focus", () => { map.scrollWheelZoom.enable(); map.dragging.enable(); });
     map.getContainer().addEventListener("mouseleave", () => map.scrollWheelZoom.disable());
     if (touch) { const h = L.control({position: "bottomleft"}); h.onAdd = () => { const d = L.DomUtil.create("div", "maphint"); d.textContent = "Tap the map to move it"; return d; }; h.addTo(map); map.once("click", () => h.remove()); }

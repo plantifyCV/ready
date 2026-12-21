@@ -36,6 +36,21 @@
  </svg>
 </header>
 
+<!-- ============ LIVE NOW (filled by js/live.js) ============ -->
+<section class="live" id="live" aria-labelledby="live-h">
+<div class="wrap">
+ <div class="live-head"><h2 id="live-h"><span class="pulse" aria-hidden="true"></span>Live now</h2><span id="liveTime" class="live-time">Checking…</span></div>
+ <div class="live-grid" aria-live="polite">
+  <a class="lv is-loading" data-live="alerts" href="#charging"><span class="lv-k">Weather alerts</span><span class="lv-body"><b class="lv-big">…</b></span></a>
+  <a class="lv is-loading" data-live="closures" href="https://gap.acgov.org/oes_road_closures_conditions/" target="_blank" rel="noopener"><span class="lv-k">County road closures</span><span class="lv-body"><b class="lv-big">…</b></span></a>
+  <a class="lv is-loading" data-live="creek" href="https://waterdata.usgs.gov/monitoring-location/11181040/" target="_blank" rel="noopener"><span class="lv-k">San Lorenzo Creek</span><span class="lv-body"><b class="lv-big">…</b></span></a>
+  <a class="lv is-loading" data-live="tide" href="https://tidesandcurrents.noaa.gov/stationhome.html?id=9414750" target="_blank" rel="noopener"><span class="lv-k">Bay tide (Alameda)</span><span class="lv-body"><b class="lv-big">…</b></span></a>
+  <a class="lv is-loading" data-live="outages" href="https://pgealerts.alerts.pge.com/outage-tools/outage-map/" target="_blank" rel="noopener"><span class="lv-k">PG&amp;E power outages</span><span class="lv-body"><b class="lv-big">…</b></span></a>
+ </div>
+ <p class="live-src">From the National Weather Service, Alameda County Public Works, USGS, NOAA and PG&amp;E. Updates every 10–60 minutes while this page is open. In an emergency, follow official alerts and call 911.</p>
+</div>
+</section>
+
 <!-- ============ STATUS ============ -->
 <section class="status" aria-label="Current El Niño status">
 <div class="wrap">
@@ -66,7 +81,7 @@
   <li><a href="#emergency"><svg class="ico" aria-hidden="true"><use href="#ico-rain"/></svg><span><b>Disaster preparedness tools</b>Alerts, shelters, sandbags, kits and plans.</span></a></li>
   <li><a href="#nature"><svg class="ico" aria-hidden="true"><use href="#ico-rain"/></svg><span><b>Long-term solutions and the First Mile Levee</b>Living levees and the Hayward–Eden shoreline plans.</span></a></li>
  </ol>
- <p class="partners">In collaboration with the San Francisco Estuary Partnership, CORE (Community Organized Relief Effort), Regional Government Services and the East Bay Dischargers Authority. <a href="#partners">See all our partners</a>.</p>
+ <p class="partners">In collaboration with the San Francisco Estuary Partnership, CORE (Community Organized Relief Effort), Regional Government Services, the East Bay Dischargers Authority and the Hayward Area Shoreline Planning Agency. <a href="#partners">See all our partners</a>.</p>
 </div>
 </details>
 </section>
@@ -126,7 +141,7 @@
   <div class="layers" id="layers" role="group" aria-label="Map layers"></div>
   <div class="alerts" id="alerts" aria-live="polite"></div>
   <div class="mapgrid"><div class="mapbox" id="map"><p class="mapmsg" id="mapmsg">Loading map…</p></div><div class="plist" id="plist"></div></div>
-  <p class="src">Radar: NOAA NEXRAD via Iowa Environmental Mesonet, refreshed every 5 minutes. Alerts: National Weather Service. Flood zones: FEMA, zoom in to see them. Basemap © OpenStreetMap contributors.</p>
+  <p class="src">Radar: NOAA NEXRAD via Iowa Environmental Mesonet, refreshed every 5 minutes. Alerts: National Weather Service. Road closures and detours: Alameda County Public Works (county roads only; cities post their own). Power outages: PG&amp;E. Flood zones: FEMA, zoom in to see them. Basemap © OpenStreetMap contributors.</p>
  </div>
 </div>
 </section>
@@ -168,6 +183,7 @@
 </div></footer>
 
 <script src="js/app.js"></script>
+<script src="js/live.js"></script>
 <script src="js/map.js"></script>
 </body>
 </html>

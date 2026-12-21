@@ -72,7 +72,34 @@ button,input{font:inherit}
 .hero-waves .w2{fill:var(--blue);opacity:.9}
 .hero-waves .w3{fill:var(--navy)}
 
+/* ---------- Live now strip (js/live.js) ---------- */
+.live{background:var(--navy);color:#fff}
+.live .wrap{padding-block:6px 18px}
+.live-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.live h2{font-size:clamp(24px,3vw,30px);display:flex;align-items:center;gap:10px;color:#fff}
+.pulse{width:12px;height:12px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 #4ade80aa;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px #4ade8000}100%{box-shadow:0 0 0 0 #4ade8000}}
+.live-time{font-size:13px;color:#a9c3ea}
+.live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.lv{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:#ffffff14;border:1px solid #ffffff26;border-top:4px solid var(--sky);color:#fff;text-decoration:none;transition:background .15s,transform .15s}
+.lv:hover{background:#ffffff24;transform:translateY(-2px)}
+.lv-k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a9c3ea}
+.lv-body{display:flex;flex-direction:column;gap:2px}
+.lv-big{font-family:var(--hd);font-weight:400;font-size:24px;line-height:1.1;color:#fff}
+.lv-body span{font-size:13.5px;color:#d6e4fa;line-height:1.4}
+.lv-body a{color:#fff}
+.lv.is-loading .lv-big{opacity:.5}
+.lv-na{font-size:19px;color:#d6e4fa}
+.lv.lv-hot{background:#c3342a;border-color:#ff8b7b;border-top-color:var(--sun)}
+.lv.lv-hot .lv-k,.lv.lv-hot .lv-body span{color:#ffe9e5}
+.lv.lv-warm{border-top-color:var(--sun)}
+.lv-trend{font-family:Raleway,sans-serif;font-style:normal;font-size:13px;font-weight:700;vertical-align:middle;padding:1px 8px;border-radius:999px;background:#ffffff22}
+.lv-rising{background:var(--sun);color:var(--navy)}
+.live-src{margin:10px 0 0;font-size:12.5px;color:#a9c3ea}
+@media(max-width:480px){.live-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lv[data-live=alerts]{grid-column:1/-1}.lv-big{font-size:21px}}
+
 /* ---------- Status strip ---------- */
+.status .wrap{border-top:1px solid #ffffff22}
 .status{background:var(--navy);color:#fff}
 .status .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px 26px;padding-block:20px 26px}
 .status .wrap>div{border-left:4px solid var(--sun);padding-left:14px}
