@@ -7,7 +7,7 @@
 <meta name="description" content="A Plantify community guide for the 2026–27 El Niño winter in Hayward, San Leandro, San Lorenzo, Castro Valley and up Crow Canyon: alerts, shelters, sandbags, prep and the living shoreline.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Playfair+Display:ital,wght@0,700;1,600&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=20261221h">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ico-rain" viewBox="0 0 48 48"><path d="M14 30a9 9 0 0 1 1.2-17.9A12 12 0 0 1 38 16a7 7 0 0 1-1 14Z" fill="currentColor"/><path d="M16 35l-2 6M24 35l-2 6M32 35l-2 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol></svg>
@@ -24,9 +24,9 @@
  <div class="hero-text wrap">
   <a class="hero-logo" href="https://www.plantify.org/" target="_blank" rel="noopener"><img src="https://www.plantify.org/uploads/5/0/0/3/50032585/published/plantifylogo-white.png" alt="Plantify" width="150" height="45"></a>
   <p class="kicker">A Plantify community guide</p>
-  <h1>Ready for El&nbsp;Niño <span>in the Hayward–Eden Area</span></h1>
-  <p class="lede">For Hayward, San Leandro, San Lorenzo, Castro Valley and up Crow Canyon. Stay safe this winter, get prepared, and see how native plants and living shorelines protect us for the long run.</p>
-  <div class="cta"><a href="#emergency" class="btn sun">Emergency safety</a><a href="#workshop" class="btn ghost">Missed the workshop?</a></div>
+  <h1 id="heroTitle"><span class="ht-main">Ready for El&nbsp;Niño</span> <span>in the Hayward–Eden Area</span></h1>
+  <p class="lede" id="heroLede">For Hayward, San Leandro, San Lorenzo, Castro Valley and up Crow Canyon. Stay safe this winter, get prepared, and see how native plants and living shorelines protect us for the long run.</p>
+  <div class="cta"><a href="#emergency" class="btn sun">Emergency safety</a><a href="#workshop" class="btn ghost" id="heroCta2">Missed the workshop?</a></div>
  </div>
  <button class="vid-toggle" id="vidToggle" aria-pressed="false" aria-label="Pause background video">Pause</button>
  <svg class="hero-waves" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
@@ -51,15 +51,9 @@
 </div>
 </section>
 
-<!-- ============ STATUS ============ -->
-<section class="status" aria-label="Current El Niño status">
-<div class="wrap">
- <div><b>96%</b><span>NOAA odds of a very strong El Niño through January (Dec 10 update)</span></div>
- <div><b>Near peak</b><span>Expected to peak within a month or two, then weaken in spring</span></div>
- <div><b>Jan–Feb</b><span>When Bay Area storm impacts are most likely to spike</span></div>
- <div><b>Dec 22–25</b><span>King tides on the Bay shoreline, then again Jan 20–23. Next NOAA update Jan 14.</span></div>
- <p class="asof">Status as of December 20, 2026. Sources linked under "The science."</p>
-</div>
+<!-- ============ STATUS (filled from data/status.json; boxes hide after their end dates) ============ -->
+<section class="status" id="status" aria-label="Current El Niño status" hidden>
+<div class="wrap" id="statusGrid"></div>
 </section>
 
 <!-- ============ WORKSHOP RECAP ============ -->
@@ -106,13 +100,44 @@
 </div>
 </section>
 
+<!-- ============ MAP + WHAT'S NEAR ME (js/map.js, js/near.js) ============ -->
+<section class="wrap sec mapsec" id="charging" aria-labelledby="map-h">
+ <div class="sec-head map-head"><span class="num" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 2.2 6 2v11.6l-6-2V6.2Z" fill="currentColor"/></svg></span><div><h2 id="map-h">Map: what's open and what's happening</h2><p>Charging centers, shelters, sandbags and live conditions across the Eden Area.</p></div></div>
+ <div class="panel map-panel">
+  <form class="near-form near-compact" id="nearForm" role="search" aria-label="Find help near an address">
+   <label for="nearQ" class="near-label"><b>Find help near you</b><span>Closest charging, shelters, sandbags, alerts and flood risk</span></label>
+   <div class="near-row">
+    <input id="nearQ" type="text" inputmode="search" autocomplete="street-address" placeholder="Your address, e.g. 1530 167th Ave, San Leandro">
+    <button type="submit" class="near-go">Find</button>
+    <button type="button" class="near-me" id="nearMe" aria-label="Use my location"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Use my location</span></button>
+   </div>
+   <p class="near-status-line" id="nearStatus" aria-live="polite" hidden></p>
+   <p class="near-priv">Your address is only sent to OpenStreetMap to find it on the map. Nothing is saved.</p>
+  </form>
+  <div class="mapgrid">
+   <div class="map-col">
+    <div class="layers" id="layers" role="group" aria-label="Map layers"></div>
+    <div class="mapbox" id="map"><p class="mapmsg" id="mapmsg">Loading map…</p></div>
+    <div class="near" id="near" aria-live="polite" hidden></div>
+    <div class="alerts" id="alerts" aria-live="polite"></div>
+   </div>
+  </div>
+  <details class="plist-box" id="plistBox">
+   <summary><span>All charging centers, shelters and sandbag sites</span><em id="plistCount"></em></summary>
+   <div class="plist" id="plist" aria-label="Places on the map"></div>
+  </details>
+  <p class="map-note">Hayward Area Recreation and Park District community centers open as charging centers (8:30 a.m. to 8 p.m. once the power has been out 24 hours, depending on the area affected) and as shelters in a major emergency. Watch AC Alert or call 510-881-6700 to see which are open. Turn on radar, weather alerts and flood zones to see what's happening now.</p>
+  <p class="src">Radar: NOAA National Weather Service, refreshed every 5 minutes; no color means no rain. Alerts: National Weather Service. Road closures and detours: Alameda County Public Works (county roads only; cities post their own). Power outages: PG&amp;E. Flood zones: FEMA National Flood Hazard Layer, shown when zoomed in to neighborhood level. Address search: OpenStreetMap Nominatim. Basemap © OpenStreetMap contributors.</p>
+ </div>
+</section>
+
 <!-- ============ LINK SECTIONS (filled from data/links.json) ============ -->
 <main>
  <div class="wrap" id="sections"><p class="loading" id="loading">Loading resources…</p></div>
  <div class="wrap"><p class="empty" id="empty">Nothing matches that search. Try a town, road or topic.</p></div>
 </main>
 
-<!-- ============ LOCAL DETAILS + MAP (moved after Emergency safety by js/app.js) ============ -->
+<!-- ============ SANDBAGS + ROADS (moved after Emergency safety by js/app.js) ============ -->
 <section class="wrap sec" id="local" aria-label="Local details">
 <div class="two">
  <div class="panel sun-top" id="sandbags">
@@ -134,14 +159,6 @@
   <div class="row"><div><b>Eden Canyon Rd</b><br><span>I-580 to the end</span></div><em>Flooding</em></div>
   <div class="row"><div><b>Lake Chabot Rd</b><br><span>Fairmont Dr to Benedict Dr</span></div><em>Flooding</em></div>
   <div class="row"><div><b>A Street</b><br><span>Along San Lorenzo Creek, Castro Valley</span></div><em>Creek erosion</em></div>
- </div>
- <div class="panel wide navy-top" id="charging">
-  <h2>Map: charging, shelters and live conditions</h2>
-  <p>Hayward Area Recreation and Park District community centers open as charging centers (8:30 a.m. to 8 p.m. once the power has been out 24 hours, depending on the area affected) and as shelters in a major emergency. Watch AC Alert or call 510-881-6700 to see which are open. Turn on radar, weather alerts and flood zones to see what's happening now.</p>
-  <div class="layers" id="layers" role="group" aria-label="Map layers"></div>
-  <div class="alerts" id="alerts" aria-live="polite"></div>
-  <div class="mapgrid"><div class="mapbox" id="map"><p class="mapmsg" id="mapmsg">Loading map…</p></div><div class="plist" id="plist"></div></div>
-  <p class="src">Radar: NOAA NEXRAD via Iowa Environmental Mesonet, refreshed every 5 minutes. Alerts: National Weather Service. Road closures and detours: Alameda County Public Works (county roads only; cities post their own). Power outages: PG&amp;E. Flood zones: FEMA, zoom in to see them. Basemap © OpenStreetMap contributors.</p>
  </div>
 </div>
 </section>
@@ -182,8 +199,9 @@
  <p>Draft: links gathered December 20, 2026. Forecasts are probabilities, not guarantees; always follow official alerts.</p>
 </div></footer>
 
-<script src="js/app.js"></script>
-<script src="js/live.js"></script>
-<script src="js/map.js"></script>
+<script src="js/app.js?v=20261221h"></script>
+<script src="js/live.js?v=20261221h"></script>
+<script src="js/map.js?v=20261221h"></script>
+<script src="js/near.js?v=20261221h"></script>
 </body>
 </html>

@@ -1,0 +1,87 @@
+# Ready for El Niño: Hayward–Eden Area
+
+Notes for Claude (and anyone helping) on how this site works and the rules it follows. For a plain how-to on editing content, see `README.md`.
+
+A community resource hub for the 2026–27 El Niño winter, made by Lindsey for **Plantify** (Hayward nonprofit, plantify.org). It's a companion to Plantify's Nov 14, 2026 "Native Plant Ecosystem Shoreline Walk and Workshop" at Oro Loma Sanitary District (about 40 people came). The goal is to reach far more people than attended, and to help people see Plantify as a community resource that connects people with nature and offers education.
+
+## Audience and area
+Hayward, San Leandro, San Lorenzo, Castro Valley (including unincorporated Cherryland, Ashland and Fairview) and up Crow Canyon. Broad public, many Spanish-speaking households. Also covers small farms and backyard animals in the hills.
+
+## Hosting
+- Lives on GitHub Pages. Lindsey publishes changes herself: **do not commit or push**, just edit the files.
+- Embedded on Plantify's Weebly site in an iframe, because Weebly can't hold the page directly. The page posts its height and in-page scroll targets to the parent with `postMessage` (`{elnino:"height"}`, `{elnino:"scroll"}`); `embed-snippet.html` is the Weebly side and must keep `allow="geolocation"` for "Use my location". Keep all of this working.
+- `index.html` links CSS and JS with `?v=YYYYMMDDx` version tags. Bump them whenever CSS or JS changes, so visitors' browsers fetch fresh files.
+
+## Content rules
+- **Never remove links or content** without asking. New links get added alongside existing ones.
+- **Emergency info must be accurate: never invent addresses, hours or phone numbers.** Don't add claims (flood thresholds, "safe" levels) that no official source states.
+- Three top-level groups (Plantify's original list): **Emergency Safety**, **Preparedness & Education**, **Nature & Long-Term Resilience**. Topic chips filter by finer tags (alerts, live, roads, help, home, land, science, nature).
+- Lindsey's original links are canonical where they overlap (e.g. AC Alert → alamedacountyca.gov/ready/connect.htm, shelters/charging → haywardrec.org pages, 211 disaster page, fire.acgov.org preparedness, ebda.org First Mile Levee, ebparks.org/parks/hayward).
+- Page sections, top to bottom: hero (video), "Live now" strip, El Niño status strip (NOAA outlook, king tides), "Missed the workshop?" recap (a collapsed `<details>` so people reach the emergency info fast; links to `#workshop` open it), search/filter bar, storm mode banner, map section, Emergency Safety links, sandbag sites and roads that close first, Preparedness links, Nature links, prep checklist (ticks saved in localStorage by item id, so items can be added, removed or reordered), partner logos, Plantify band (mailing list, Garden Stewards, what we do), footer.
+- Storm mode shows only urgent links and phone numbers.
+- **The site is meant to become an evergreen emergency guide after El Niño.** Anything dated goes in `data/status.json` with an end date: status boxes (`from`/`until`; the strip hides when none are left), the hero wording (`season.until`, then the evergreen "Ready for storms" wording) and the workshop recap (`workshop_until`, then it's removed and the hero button points to Find help near you). `?today=YYYY-MM-DD` previews another date. Don't hand-type dated facts into `index.html`.
+- Workshop collaborators credited on the flyer: SF Estuary Partnership, CORE (Community Organized Relief Effort), Regional Government Services, East Bay Dischargers Authority and HASPA (Hayward Area Shoreline Planning Agency). The "Our partners" section adds the other partners from Plantify's shoreline page: East Bay Regional Park District, HARD, City of Hayward, Greenbelt Alliance, Teach Earth Action and Alameda County Mosquito Abatement District.
+
+## Design
+Fun and flyer-inspired (the Nov 14 workshop flyer), while complementing plantify.org.
+- Main colors are blues #5b8cd8 (`--blue`) and #86b2f3 (`--sky`), chosen by Lindsey in place of the flyer's lavender: no purple. Also navy #1a2d5a, sunny yellow #f6d23a and flower pink. Plantify mint #52ae8c (text-safe #1d7656) and charcoal #292929 for the Plantify band. Alarm red only for urgent things.
+- Fonts: Lilita One for big headings (like the flyer); Playfair Display italic for small kicker lines and the Plantify band heading, and Raleway with lining numerals for body text (both are Plantify's site fonts).
+- Hero: background video of San Leandro Marina (aerial, golden hour) with a navy shade, light rain and a layered wave edge.
+- Section headers are colored bands: map blue, Emergency coral, Prep yellow, Nature mint. Each topic tag has its own color.
+- Light and dark themes. Phone-first: most people see it in the iframe on a phone.
+- **Never use vh units**: the iframe grows to fit the page, so vh would keep growing with it.
+
+## Files
+- `index.html` is markup only. Styles are in `css/site.css`.
+- `js/app.js`: link sections, search, chips, storm mode, checklist, iframe messaging, workshop panel, hero video controls.
+- `js/live.js`: fetches the live feeds, refreshes them on timers, fills the "Live now" strip, and shares the data through `ElNinoLive.on()` / `ElNinoLive.get()`.
+- `js/map.js`: the Leaflet map (`window.ElNinoMap`).
+- `js/near.js`: the "Find help near you" address lookup.
+- Editable content, each file with a `_readme`: `data/links.json`, `data/places.json`, `data/checklist.json`, `data/partners.json`, `data/status.json`. Sandbag and road rows are still hand-written in `index.html`.
+- Video:
+  - `assets/SanLeandroBG.mp4`: 9.5 MB, for desktop.
+  - `assets/SanLeandroBG-sm.mp4`: 2.6 MB at 568x320, for phones and as the fallback.
+  - `assets/hero-poster.jpg`: still frame shown before the video plays.
+  - The video is skipped for reduced-motion and data-saver users, and it has a pause button.
+- Data loads with `fetch`, so preview through a local web server, not by opening the file directly (see README).
+
+## Map (Leaflet 1.9.4 from cdnjs)
+- Section order: compact "Find help near you" search bar (its progress and error messages show in the bar), map key (layer buttons), map, search results (only after a search), weather alerts, then a closed dropdown listing all 19 places. The map is full width.
+- `.mapbox` has `isolation:isolate` so Leaflet's layers never cover the sticky search bar.
+- Basemap: Mapbox outdoors if `MAPBOX_TOKEN` (a public `pk.` token) is set, else OpenStreetMap tiles. CARTO now requires a key, so don't use it. The basemap sits in its own pane with a CSS tint (`.osm-soft`); custom zoom and "whole area" controls; styled popups.
+- Pins are teardrop icons per type: bolt = charging, house = shelter, bags = sandbags, house + yellow bolt = both. The same icons appear on the layer buttons, the place list and the alerts.
+- Layers:
+  - Charging centers, shelters, sandbags (sandbags off by default).
+  - Live radar: NOAA/NWS MRMS base reflectivity WMS at mapservices.weather.noaa.gov, layer "1", refreshed every 5 minutes, with a legend while on. (Switched from Iowa Environmental Mesonet in Dec 2026 when IEM was down.)
+  - Weather alerts: NWS zones drawn faintly. The alert boxes under the map are buttons: tapping one shows only that alert's zones in solid red, zooms to them and opens the official NWS text (headline, area, description, instructions). Tapping again closes it and zooms home.
+  - Road closures: county closures as red lines plus a "no entry" marker; detours dashed orange.
+  - Power outages (off by default): outages of 8+ customers (`ElNinoLive.MAP_MIN_CUSTOMERS`) get PG&E's shaded outage area (MapServer layer 8) plus a badge sized by customers. Smaller ones are still counted in "Live now".
+  - Flood zones: FEMA National Flood Hazard Layer, layer 28 ("Flood Hazard Zones"), drawn through FEMA's REST `export` endpoint as 512px tiles. FEMA draws nothing below about zoom 14, so `FLOOD_MIN_ZOOM = 14` and a "Zoom in to see flood zones" button shows until then. Legend: blue = 1% annual chance (high risk), light orange = 0.2% (moderate). (FEMA's WMSServer endpoint was timing out in Dec 2026.)
+- Place coordinates are hard-coded from the US Census geocoder. 951 Turner Ct (county Public Works yard) didn't geocode, so it's listed with a "Find in maps" link instead of a pin.
+- Scroll-zoom is off until the map is clicked; on touch screens, a tap enables dragging.
+- `const LY` holds the layer list. Don't name anything `L` (clashes with Leaflet).
+
+## "Find help near you" (js/near.js)
+- The address goes only to OpenStreetMap Nominatim (Photon as a backup). The Census geocoder can't be used because it blocks browser requests (no CORS). Nominatim asks for no more than one search per second.
+- Shows: nearest 2 charging centers, 2 shelters and 3 sandbag sites (straight-line distance); NWS alerts at that exact point; Cal OES MyHazards layers (flood, dam failure, sea level rise, landslide); county road closures within 2 miles; PG&E outages within 1 mile.
+- Also shows an "Emergency radio" card (same for the whole area): KCBS 740 AM (LP-1) and KQED 88.5 FM (alternate) from the Cal OES SF Bay Area EAS plan (caloes.ca.gov .../04-SF-Bay-Comp-Public.pdf, also on sf.gov/alerts); NOAA Weather Radio 162.400 / 162.425 / 162.550 MHz and SAME code 006001 from weather.gov/nwr/county_coverage?State=CA (Dec 21, 2026; marine-only 162.450 left out).
+
+## Live data sources (checked Dec 21, 2026; all readable straight from the browser unless noted)
+- NWS alerts: api.weather.gov, for 3 points across the area.
+- County road closures: the public ArcGIS layer behind gap.acgov.org/oes_road_closures_conditions/ → services5.arcgis.com/ROBnTHSNjoZ2Wm1P/arcgis/rest/services/Road_Closures_public/FeatureServer (layer 1 Closures, 2 Detours, 0 Blocks; filter `activeincid='Yes'`). Covers unincorporated county roads only, not city streets.
+- San Lorenzo Creek gauge: USGS waterservices.usgs.gov, site 11181040 (flow and gage height, every 15 minutes). No official flood stage found for it, so the page only shows rising, steady or falling.
+- Tides: NOAA CO-OPS api.tidesandcurrents.noaa.gov, station 9414750 (Alameda). The tile fetches 30 days of high/low predictions and also shows the highest tide in that window, which covers king tides every year.
+- PG&E outages: ags.pge.esriemcs.com/arcgis/rest/services/43/outages/MapServer (layer 4 points, layer 8 areas). Undocumented: it's what PG&E's own map uses and could change without notice.
+- Cal OES MyHazards: services.arcgis.com/BLN4oKB0N1YSgvY8/arcgis/rest/services/MyHazards_Hazard_Areas/FeatureServer (10 flood, 7 dam failure, 4 sea level rise, 0 landslide). myhazards.caloes.ca.gov is the same MyHazards 2.0 app, already linked.
+- Caltrans D4 lane closures and message signs: cwwp2.dot.ca.gov/data/d4/... Works, but the closures file is 1.3 MB, so it would need trimming through a proxy (e.g. Google Apps Script).
+- 511.org API: needs a free key, so it would need a proxy to hide the key.
+- FEMA IPAWS archive (OpenFEMA): works but runs about a day behind, so not live.
+- No public feed: AC Alert (sign-up only), Alert the Bay, 211, the county emergency site.
+
+## Open items
+- Weekes Park Community Center: HARD's charging page says "27812 Partick Ave"; its shelter page says 27182 Patrick Ave (used here). The flyer copied the typo. Confirm with HARD (510-881-6700). The flyer also misspells "Via Buena Vista".
+- A map pin for 951 Turner Ct.
+- **Spanish version** once content is final (planned: a language toggle, with strings in `lang/en.json` and `lang/es.json`).
+- Possible next steps: move the sandbag and road rows into data files, or feed `links.json` from a Google Sheet.
+- The Plantify band links `stewards.html` and `what-we-do.html` don't appear in plantify.org's menu; check they resolve.
+- Link URLs were gathered Dec 20, 2026; spot-check that they all resolve.

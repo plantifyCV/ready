@@ -1,0 +1,30 @@
+{
+ "_readme": "Dated content. Each status box shows from its \"from\" date (optional) through its \"until\" date, then hides itself. When no boxes are left, the whole status strip hides. \"season\" sets the El Niño wording in the hero until its \"until\" date, then the \"after\" wording takes over. \"workshop_until\" is the last day the Nov 14 workshop recap shows. Dates are YYYY-MM-DD and include that whole day. To preview another date, add ?today=2027-06-01 to the page address.",
+
+ "season": {
+  "until": "2027-05-31",
+  "during": {
+   "pageTitle": "Ready for El Niño: Hayward–Eden Area",
+   "title": "Ready for El Niño",
+   "lede": "For Hayward, San Leandro, San Lorenzo, Castro Valley and up Crow Canyon. Stay safe this winter, get prepared, and see how native plants and living shorelines protect us for the long run."
+  },
+  "after": {
+   "pageTitle": "Ready for Storms: Hayward–Eden Area",
+   "title": "Ready for storms",
+   "lede": "For Hayward, San Leandro, San Lorenzo, Castro Valley and up Crow Canyon. Stay safe in storms, floods and power outages, get prepared, and see how native plants and living shorelines protect us for the long run."
+  }
+ },
+
+ "workshop_until": "2027-05-31",
+
+ "status": {
+  "asof": "Status as of December 20, 2026. Sources linked under \"The science.\"",
+  "items": [
+   {"big": "96%", "text": "NOAA odds of a very strong El Niño through January (Dec 10 update)", "until": "2027-01-14"},
+   {"big": "Near peak", "text": "Expected to peak within a month or two, then weaken in spring", "until": "2027-02-28"},
+   {"big": "Jan–Feb", "text": "When Bay Area storm impacts are most likely to spike", "until": "2027-02-28"},
+   {"big": "Dec 22–25", "text": "King tides on the Bay shoreline, then again Jan 20–23. Next NOAA update Jan 14.", "until": "2026-12-25"},
+   {"big": "Jan 20–23", "text": "Next king tides on the Bay shoreline.", "from": "2026-12-26", "until": "2027-01-23"}
+  ]
+ }
+}

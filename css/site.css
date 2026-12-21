@@ -211,21 +211,22 @@ body.storm .card:not(.urgent),body.storm .sec.calm{display:none}
 .row em{font-style:normal;font-size:12.5px;font-weight:700;text-align:end;align-self:start;padding:2px 10px;border-radius:999px;background:var(--bg2);color:var(--ink)}
 .wide{grid-column:1/-1}
 .layers{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
-.lyr{min-height:40px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px;font-weight:600}
-.lyr i{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
-.lyr[aria-pressed=false]{opacity:.55}.lyr[aria-pressed=false] i{filter:grayscale(1)}
+.lyr{min-height:40px;display:inline-flex;align-items:center;gap:8px;padding:0 14px 0 6px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px;font-weight:600}
+.lyr[aria-pressed=false]{opacity:.6}.lyr[aria-pressed=false] .ico-badge{filter:grayscale(1);opacity:.6}
 .mapgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
 @media(max-width:760px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
 .mapbox{position:relative;height:clamp(340px,55vw,520px);border-radius:14px;overflow:hidden;background:var(--bg2);border:1px solid var(--line)}
 .mapmsg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;color:var(--soft);font-size:15px}
 .plist{max-height:clamp(340px,55vw,520px);overflow:auto;border-top:1px solid var(--line)}
 @media(max-width:760px){.plist{max-height:none}}
-.pl-i{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px 10px;width:100%;text-align:start;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-size:15px}
-.pl-i:hover{background:var(--bg)}.pl-i i{width:12px;height:12px;border-radius:50%;margin-top:5px}
+.pl-i{display:grid;grid-template-columns:26px minmax(0,1fr);gap:4px 10px;align-items:start;width:100%;text-align:start;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-size:15px}
+.pl-i:hover{background:var(--bg)}
 .pl-i b{font-weight:700}.pl-i span{display:block;color:var(--soft);font-size:13.5px}
-.alerts{display:grid;gap:8px;margin-bottom:12px}
-.al{padding:12px 14px;border-radius:12px;border-left:5px solid var(--alarm);background:light-dark(#fdebe7,#3a2030);font-size:15px}
-.al b{display:block}.al.ok{border-color:var(--mint-bright);background:var(--bg);color:var(--soft)}
+.alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin-bottom:12px}
+.alerts .al-more,.alerts .al.ok{grid-column:1/-1}
+.al-more{margin:0;font-size:13px;color:var(--soft)}
+.al{padding:9px 14px;border-radius:12px;border-left:5px solid var(--alarm);background:light-dark(#fdebe7,#3a2030);font-size:15px}
+.al small{margin-left:8px;color:var(--soft);white-space:nowrap}.al.ok{border-color:var(--mint-bright);background:var(--bg);color:var(--soft)}
 .src{font-size:13px;color:var(--soft);margin:10px 0 0}
 .maphint{background:#fffe;color:#1a2d5a;padding:6px 10px;border-radius:8px;font-size:13px;box-shadow:0 1px 4px #0003}
 .leaflet-popup-content{font:14px/1.45 Raleway,system-ui,sans-serif;font-variant-numeric:lining-nums}
@@ -267,3 +268,175 @@ footer p{margin:0 0 6px;max-width:75ch}
 .logos a.dark{background:var(--navy);border-color:var(--navy);color:#fff}
 .logos img{display:block;width:100%;height:84px;object-fit:contain}
 .logos span{margin-top:auto;font-size:13px;font-weight:600;line-height:1.3}
+
+/* ---------- Map section, icons and prettier Leaflet ---------- */
+.mapsec{padding-top:30px}
+.map-head{--g-bg:var(--blue);--g-ink:#fff}
+.map-head .num{color:var(--blue)}
+.map-panel{border-top:0;padding-top:16px}
+.map-note{margin:12px 0 0;color:var(--soft);font-size:14.5px}
+/* round icon badge: colored circle with a white glyph (layer buttons, list, alerts) */
+.ico-badge{--c:var(--blue);flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff,0 1px 3px #0003}
+.ico-badge svg{width:62%;height:62%}
+.ico-badge.combo{background:linear-gradient(135deg,#2a8a64 0 50%,#3d64c8 50%)}
+.ico-badge.ico-lg{width:26px;height:26px}
+.ico-badge.outage{box-shadow:0 0 0 2px #f6d23a,0 2px 6px #0005}
+.pl-i .ico-badge{width:24px;height:24px;margin-top:1px}
+.al{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}.al .ico-badge{width:22px;height:22px;box-shadow:none}
+.al small{margin-left:0}
+/* map pins: teardrop with a glyph */
+.pin-wrap{background:none;border:0}
+.pin{--c:var(--blue);position:relative;width:32px;height:32px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--c);border:2.5px solid #fff;box-shadow:-2px 3px 6px #0004;display:grid;place-items:center;transition:transform .15s}
+.pin svg{width:17px;height:17px;transform:rotate(45deg)}
+.pin.combo{background:linear-gradient(45deg,#3d64c8 0 55%,#2a8a64 55%)}
+.pin-bolt{position:absolute;top:-7px;right:-7px;width:17px;height:17px;border-radius:50%;background:#f6d23a;border:2px solid #fff;display:grid;place-items:center;transform:rotate(45deg)}
+.pin-bolt svg{width:11px;height:11px;transform:none;fill:#1a2d5a}
+.pin-bolt svg path{fill:#1a2d5a}
+.pin.you{width:36px;height:36px;border-color:#f6d23a;box-shadow:0 0 0 6px #f6d23a55,-2px 3px 6px #0004}
+.pin.you svg{width:19px;height:19px}
+.leaflet-marker-icon:hover .pin{transform:rotate(-45deg) scale(1.12)}
+/* basemap: softer, cooler colors to sit with the page */
+.osm-soft{filter:saturate(.55) contrast(.92) brightness(1.04) hue-rotate(-8deg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .osm-soft{filter:invert(.92) hue-rotate(180deg) saturate(.45) brightness(.95) contrast(.9)}}
+:root[data-theme=dark] .osm-soft{filter:invert(.92) hue-rotate(180deg) saturate(.45) brightness(.95) contrast(.9)}
+.mapbox{border-radius:16px;box-shadow:inset 0 0 0 1px var(--line)}
+.leaflet-container{font:14px/1.45 Raleway,system-ui,sans-serif;background:var(--bg2)}
+.leaflet-bar,.leaflet-touch .leaflet-bar{border:0!important;box-shadow:0 2px 8px #1a2d5a33!important;border-radius:12px!important;overflow:hidden}
+.leaflet-bar a,.leaflet-touch .leaflet-bar a{width:36px!important;height:36px!important;line-height:36px!important;color:#1a2d5a!important;font:700 20px/36px Raleway,sans-serif!important;border-bottom-color:#e3ebf8!important}
+.leaflet-bar a:hover{background:#eef4fd!important}
+.map-home{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:12px;background:#fff;color:#1a2d5a;box-shadow:0 2px 8px #1a2d5a33;cursor:pointer}
+.map-home:hover{background:#eef4fd}
+.leaflet-control-attribution{font-size:10.5px!important;background:#ffffffcc!important;border-radius:8px 0 0 0;padding:1px 8px!important}
+.leaflet-popup-content-wrapper{border-radius:14px!important;box-shadow:0 8px 24px #1a2d5a40!important;border-top:5px solid var(--blue)}
+.leaflet-popup-content{margin:12px 16px!important;font:14px/1.45 Raleway,system-ui,sans-serif;font-variant-numeric:lining-nums;color:#1a2d5a}
+.pop b{display:block;font-size:15.5px}
+.pop-k{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#44597f;margin:2px 0 4px}
+.pop-go{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:#1a2d5a;color:#fff!important;text-decoration:none;font-weight:700;font-size:13px}
+.pop-src{display:block;margin-top:6px;color:#6b7a99}
+
+/* ---------- What's near you? (js/near.js) ---------- */
+.near-form{margin:0 0 14px;padding:16px;border-radius:14px;background:light-dark(#eef4fd,#172647);border:1px solid var(--line)}
+.near-form label{display:block;font-size:15px;color:var(--soft);margin-bottom:10px}
+.near-form label b{color:var(--ink);font-family:var(--hd);font-weight:400;font-size:22px;display:block;margin-bottom:2px}
+.near-row{display:flex;flex-wrap:wrap;gap:8px}
+#nearQ{flex:1 1 240px;min-height:48px;padding:0 18px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:16px}
+#nearQ:focus{border-color:var(--blue);outline:0}
+.near-go{min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--sun);color:var(--navy);font-weight:800;cursor:pointer;box-shadow:0 3px 0 #c9a514}
+.near-me{min-height:48px;padding:0 16px;border:2px solid var(--blue);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.near-me svg{color:var(--blue)}
+.near-priv{margin:8px 0 0;font-size:12.5px;color:var(--soft)}
+.near{margin:0 0 16px}
+.near-status{margin:0;padding:12px 16px;border-radius:12px;background:var(--bg);color:var(--soft);font-weight:600}
+.near-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.near-k{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.near-where{font-family:var(--hd);font-weight:400;font-size:clamp(20px,2.6vw,26px);line-height:1.1}
+.near-clear{min-height:38px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--soft);font-weight:700;cursor:pointer}
+.near-far{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:light-dark(#fff6d6,#3a3417);font-size:14.5px}
+.near-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.near-card{padding:14px 16px;border-radius:14px;background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--blue)}
+.near-card h3{font-family:Raleway,sans-serif;font-weight:800;font-size:15px;letter-spacing:.02em;margin:0 0 8px}
+.near-card p{margin:6px 0 0;font-size:14.5px}
+.c-charging{border-top-color:#2a8a64}.c-shelter{border-top-color:#3d64c8}.c-bags{border-top-color:#d48a00}.c-alerts{border-top-color:#c3342a}.c-haz{border-top-color:#4a6fd0}.c-live{border-top-color:#2b2b2b}
+.near-card.hot{background:light-dark(#fdebe7,#3a2030)}
+.near-wait{color:var(--soft)}
+.near-list,.near-alerts,.near-haz{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.near-list li{display:flex;gap:6px;align-items:stretch}
+.near-place{flex:1;display:flex;gap:10px;align-items:center;text-align:start;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:14.5px}
+.near-place:hover{border-color:var(--blue)}
+.near-place>span:not(.ico-badge){flex:1;min-width:0}.near-place b{display:block;line-height:1.25}.near-place small{display:block;color:var(--soft);font-size:12.5px}
+.near-place em{font-style:normal;font-weight:800;font-size:13px;white-space:nowrap;color:var(--ink)}
+.near-dir{display:grid;place-items:center;padding:0 10px;border-radius:10px;background:var(--navy);color:#fff;font-size:12.5px;font-weight:700;text-decoration:none}
+.near-alerts li{display:flex;gap:8px;align-items:center}.near-alerts small{display:block;color:var(--soft)}
+.near-haz li{padding:8px 10px;border-radius:10px;background:var(--card);border-left:4px solid #4a6fd0;font-size:14px}.near-haz b{display:block}
+.c-live p{display:flex;gap:8px;align-items:flex-start}.c-live .ico-badge{width:22px;height:22px;margin-top:1px}
+.near-note{font-size:12.5px!important;color:var(--soft)}
+.c-live .near-note{display:block}
+@media(max-width:480px){.near-list li{flex-direction:column;gap:0}.near-place{border-radius:10px 10px 0 0}.near-dir{padding:7px 10px;border-radius:0 0 10px 10px}}
+
+/* Keep Leaflet's layers (z-index 400–1000) inside the map box so they never cover the sticky search bar */
+.mapbox{isolation:isolate;z-index:0}
+.bar{z-index:1100}
+.map-panel .layers{margin:12px 0 10px}
+.map-panel .near-form{margin-top:14px}
+.near-tomap{min-height:38px;padding:0 14px;border-radius:999px;border:2px solid var(--blue);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.near-top>div:last-child{display:flex;gap:8px}
+.map-panel .layers{margin:0 0 12px}
+@media(max-width:480px){
+ .map-panel .layers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .map-panel .lyr{min-height:38px;font-size:13px;padding:0 8px 0 4px;gap:6px}
+ .map-panel .lyr .ico-badge{width:24px;height:24px}
+}
+.map-col .alerts{margin-top:12px}
+/* Radar legend on the map */
+.radar-key{background:#fffffff0;color:#1a2d5a;padding:7px 10px 6px;border-radius:10px;box-shadow:0 2px 8px #1a2d5a33;font:12px/1.3 Raleway,sans-serif;min-width:150px}
+.radar-key b{display:block;font-size:12.5px;margin-bottom:4px}
+.rk-bar{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#9fd3f5,#3a8fd9,#2bbf4a,#f2e22a,#f29b1e,#e2341d,#b5179e)}
+.rk-lbl{display:flex;justify-content:space-between;font-size:11px;color:#44597f;margin-top:2px}.rk-lbl i{font-style:normal}
+.radar-key small{display:block;margin-top:3px;color:#6b7a99;font-size:10.5px}
+/* Flood zone key / zoom-in prompt on the map */
+.flood-key{background:#fffffff0;color:#1a2d5a;padding:7px 10px;border-radius:10px;box-shadow:0 2px 8px #1a2d5a33;font:12px/1.35 Raleway,sans-serif;max-width:230px}
+.flood-key b{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.fk-swatch{width:16px;height:12px;border-radius:3px;background:#7fe3f2;border:1px solid #3aa9c0}
+.flood-key small{display:block;margin-top:3px;color:#44597f;font-size:11px}
+.fk-zoom{border:0;background:#4a6fd0;color:#fff;font:700 12.5px Raleway,sans-serif;padding:6px 10px;border-radius:999px;cursor:pointer}
+.flood-key b+b{margin-top:3px}
+.fk-swatch.fk-mod{background:#f7c08a;border-color:#d98b3a}
+.flood-key b{font-size:12px;font-weight:700}
+
+/* Map full width; place list folds into a dropdown under "What's near you?" */
+.mapgrid{grid-template-columns:minmax(0,1fr)!important}
+.plist-box{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.plist-box summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 16px;font-weight:700}
+.plist-box summary::-webkit-details-marker{display:none}
+.plist-box summary span{flex:1}
+.plist-box summary em{font-style:normal;font-size:13px;font-weight:600;color:var(--soft)}
+.plist-box summary::after{content:"";width:10px;height:10px;border-right:3px solid var(--blue);border-bottom:3px solid var(--blue);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}
+.plist-box[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.plist-box .plist{max-height:420px;overflow:auto;border:0;border-top:1px solid var(--line);border-radius:0;padding:0 12px;mask-image:none;-webkit-mask-image:none}
+@media(min-width:761px){.plist-box .plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;max-height:none}}
+
+/* Clickable weather alerts */
+.al-hint{grid-column:1/-1;margin:0;font-size:13px;color:var(--soft)}
+button.al{font:inherit;color:inherit;text-align:start;cursor:pointer;width:100%}
+button.al:hover{filter:brightness(.97)}
+button.al.on{background:light-dark(#f9d6ce,#4a2433);box-shadow:inset 0 0 0 2px #c3342a}
+.al-chev{margin-left:auto;font-size:12px;font-weight:700;color:#c3342a;white-space:nowrap}
+.al-detail{grid-column:1/-1;padding:12px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-left:5px solid #c3342a;font-size:14.5px;max-height:420px;overflow:auto}
+.al-one+.al-one{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.al-one>b{display:block;font-size:15px;margin-bottom:4px}
+.al-one p{margin:6px 0}
+.al-area span,.al-do>span{font-weight:800;color:#c3342a}
+.al-do{margin-top:8px;padding:8px 12px;border-radius:10px;background:light-dark(#fff6d6,#3a3417)}
+.al-do>span{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.al-src{margin:10px 0 0;font-size:12.5px;color:var(--soft)}
+
+/* Compact "Find help near you" bar above the map; results open right under the map */
+.near-compact{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 16px;margin:0 0 14px;padding:12px 14px}
+.near-compact .near-label{margin:0}
+.near-compact .near-label b{font-size:20px;margin:0;line-height:1.1}
+.near-compact .near-label span{display:block;font-size:12.5px;color:var(--soft);max-width:22ch;line-height:1.3}
+.near-compact .near-row{gap:6px}
+.near-compact #nearQ{min-height:44px;flex:1 1 200px}
+.near-compact .near-go{min-height:44px;padding:0 18px}
+.near-compact .near-me{min-height:44px;padding:0 14px}
+.near-compact .near-status-line,.near-compact .near-priv{grid-column:2;margin:0}
+.near-status-line{font-size:14px;font-weight:600;color:var(--ink)}
+.map-col .near{margin:14px 0 0}
+@media(max-width:760px){
+ .near-compact{grid-template-columns:minmax(0,1fr)}
+ .near-compact .near-label span{max-width:none}
+ .near-compact .near-status-line,.near-compact .near-priv{grid-column:1}
+}
+@media(max-width:480px){
+ .near-compact #nearQ{flex-basis:100%}
+ .near-compact .near-go{flex:1}
+ .near-compact .near-me{flex:1;justify-content:center}
+}
+@media(max-width:480px){.near-compact .near-go{flex:0 0 88px;padding:0}.near-compact .near-me{flex:1;white-space:nowrap;font-size:14.5px;padding:0 10px}.near-compact .near-label span{font-size:12px}}
+
+/* Emergency radio card in "Find help near you" results */
+.near-card.c-radio{border-top-color:var(--sun)}
+.near-radio{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.near-radio li{display:flex;flex-direction:column;padding:8px 10px;border-radius:10px;background:light-dark(#fff8dc,#33301a)}
+.near-radio b{font-size:16px}
+.near-radio span{font-size:13.5px;color:var(--soft)}

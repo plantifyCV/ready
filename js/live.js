@@ -10,6 +10,7 @@ const USGS_SITE = "11181040";                                            // San 
 const TIDE_STATION = "9414750";                                          // Alameda
 const COUNTY = "https://services5.arcgis.com/ROBnTHSNjoZ2Wm1P/arcgis/rest/services/Road_Closures_public/FeatureServer";
 const PGE = "https://ags.pge.esriemcs.com/arcgis/rest/services/43/outages/MapServer/4"; // unofficial: what PG&E's own map uses
+const MAP_MIN_CUSTOMERS = 8;                                             // smaller outages are counted but not drawn on the map
 
 const data = {}, subs = {}, errs = {};
 const emit = k => (subs[k] || []).forEach(cb => cb(data[k], errs[k]));
@@ -43,12 +44,13 @@ const feeds = {
     if (!out.height && !out.flow) throw new Error("no creek readings");
     return out;
   }},
-  /* Tide predictions: next high and low (times requested in GMT, shown in local time) */
+  /* Tide predictions: next high and low, plus the highest tide in the next 30 days (times requested in GMT, shown in local time) */
   tide: {every: 60, load: async () => {
     const d = new Date(), ymd = d.toISOString().slice(0, 10).replace(/-/g, "");
-    const j = await getJSON(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=${TIDE_STATION}&product=predictions&datum=MLLW&time_zone=gmt&units=english&interval=hilo&format=json&application=PlantifyElNinoGuide&begin_date=${ymd}&range=48`);
+    const j = await getJSON(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=${TIDE_STATION}&product=predictions&datum=MLLW&time_zone=gmt&units=english&interval=hilo&format=json&application=PlantifyElNinoGuide&begin_date=${ymd}&range=720`);
     const p = (j.predictions || []).map(x => ({t: new Date(x.t.replace(" ", "T") + ":00Z"), v: +x.v, type: x.type})).filter(x => x.t > Date.now());
-    return {high: p.find(x => x.type === "H"), low: p.find(x => x.type === "L")};
+    const peak = p.filter(x => x.type === "H").reduce((a, x) => (!a || x.v > a.v ? x : a), null);
+    return {high: p.find(x => x.type === "H"), low: p.find(x => x.type === "L"), peak};
   }},
   /* Alameda County Public Works: active closures and detours on county (unincorporated) roads */
   closures: {every: 10, load: async () => {
@@ -60,6 +62,12 @@ const feeds = {
   outages: {every: 10, load: async () => {
     const j = await getJSON(`${PGE}/query?where=1%3D1&${bbox}&outFields=EST_CUSTOMERS,OUTAGE_CAUSE,CURRENT_ETOR,CREW_CURRENT_STATUS,OUTAGE_START&returnGeometry=true&outSR=4326&f=geojson`);
     return j.features || [];
+  }},
+  /* PG&E outage areas (shaded shapes), only for outages of MAP_MIN_CUSTOMERS or more */
+  outageAreas: {every: 10, load: async () => {
+    const j = await getJSON(`${PGE.replace(/\/4$/, "/8")}/query?where=EST_CUSTOMERS%3E%3D${MAP_MIN_CUSTOMERS}&${bbox}&outFields=OUTAGE_ID,EST_CUSTOMERS,OUTAGE_CAUSE,CURRENT_ETOR,CREW_CURRENT_STATUS&returnGeometry=true&outSR=4326&f=geojson`);
+    const seen = new Set();   // PG&E sometimes lists the same area twice
+    return (j.features || []).filter(f => { const id = f.properties.OUTAGE_ID; if (seen.has(id)) return false; seen.add(id); return true; });
   }}
 };
 
@@ -99,7 +107,7 @@ if (strip) {
   });
   on("tide", (t, err) => {
     if (err || !t.high) return fail("tide", "NOAA tides", `https://tidesandcurrents.noaa.gov/stationhome.html?id=${TIDE_STATION}`);
-    tile("tide", `<b class="lv-big">${t.high.v.toFixed(1)} ft at ${time(t.high.t)}</b><span>Next high tide, ${day(t.high.t)}${t.low ? `. Low ${t.low.v.toFixed(1)} ft at ${time(t.low.t)} ${day(t.low.t)}` : ""}.</span>`);
+    tile("tide", `<b class="lv-big">${t.high.v.toFixed(1)} ft at ${time(t.high.t)}</b><span>Next high tide, ${day(t.high.t)}${t.low ? `. Low ${t.low.v.toFixed(1)} ft at ${time(t.low.t)} ${day(t.low.t)}` : ""}.${t.peak ? ` Highest in the next 30 days: ${t.peak.v.toFixed(1)} ft, ${t.peak.t.toLocaleDateString([], {weekday: "short", month: "short", day: "numeric"})}.` : ""}</span>`);
   });
   on("closures", (c, err) => {
     if (err) return fail("closures", "the county closures map", "https://gap.acgov.org/oes_road_closures_conditions/");
@@ -118,5 +126,5 @@ if (strip) {
   on("_any", () => { const s = document.getElementById("liveTime"); if (s) s.textContent = "Updated " + time(Date.now()); });
 }
 
-return {on, AREA};
+return {on, get: k => data[k], AREA, MAP_MIN_CUSTOMERS};
 })();

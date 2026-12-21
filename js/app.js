@@ -86,22 +86,65 @@ chips.addEventListener("click", e => {
   tag = b.dataset.t; chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b)); filter();
 });
 
-/* ---------- Prep checklist (ticks saved in this browser) ---------- */
+/* ---------- Prep checklist (ticks saved in this browser, by item id) ---------- */
 const ck = $("chks");
+// Ticks saved before Dec 2026 were stored by position ("c0", "c1"…); this maps the old positions to ids.
+const OLD_CHECK_IDS = ["ac-alert", null, "sandbags", "gutters", "charge", "go-bag", "contacts", "photos", "flood-risk", null, null, null, "radio"];
+function loadChecks() {
+  try {
+    const now = localStorage.getItem("en-checks2"); if (now) return JSON.parse(now);
+    const old = JSON.parse(localStorage.getItem("en-checks") || "{}"), o = {};
+    Object.keys(old).forEach(k => { const id = OLD_CHECK_IDS[+k.slice(1)]; if (id) o[id] = 1; });
+    return o;
+  } catch (e) { return {}; }
+}
 function renderChecklist(items) {
-  let saved = {}; try { saved = JSON.parse(localStorage.getItem("en-checks") || "{}"); } catch (e) {}
-  ck.innerHTML = items.map((c, i) => `<label class="chk"><input type="checkbox" id="c${i}"${saved["c" + i] ? " checked" : ""}><span>${esc(c)}</span></label>`).join("");
+  const saved = loadChecks();
+  ck.innerHTML = items.map((c, i) => { const id = typeof c === "string" ? "item" + i : c.id, text = typeof c === "string" ? c : c.text;
+    return `<label class="chk"><input type="checkbox" id="chk-${esc(id)}" data-id="${esc(id)}"${saved[id] ? " checked" : ""}><span>${esc(text)}</span></label>`; }).join("");
   prog();
 }
 function prog() {
   const all = ck.querySelectorAll("input"), d = [...all].filter(x => x.checked).length;
   $("pbar").style.width = (all.length ? d / all.length * 100 : 0) + "%";
   $("pcount").textContent = `${d} of ${all.length} done`;
-  const o = {}; all.forEach(x => { if (x.checked) o[x.id] = 1; });
-  try { localStorage.setItem("en-checks", JSON.stringify(o)); } catch (e) {}
+  const o = {}; all.forEach(x => { if (x.checked) o[x.dataset.id] = 1; });
+  try { localStorage.setItem("en-checks2", JSON.stringify(o)); } catch (e) {}
 }
 ck.addEventListener("change", prog);
 $("reset").addEventListener("click", () => { ck.querySelectorAll("input").forEach(x => x.checked = false); prog(); });
+
+/* ---------- Dated content (data/status.json) ----------
+   Status boxes show from "from" through "until", then hide. After season.until the hero
+   switches to the evergreen wording; after workshop_until the workshop recap hides.
+   Add ?today=YYYY-MM-DD to the address to preview another date. */
+const todayParam = new URLSearchParams(location.search).get("today");
+const TODAY = /^\d{4}-\d{2}-\d{2}$/.test(todayParam || "") ? todayParam : (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+const onOrBefore = day => !day || TODAY <= day;   // YYYY-MM-DD strings compare in date order
+const onOrAfter = day => !day || TODAY >= day;
+function applyDated(d) {
+  // Hero wording
+  const inSeason = onOrBefore(d.season?.until), words = inSeason ? d.season?.during : d.season?.after;
+  if (words) {
+    const t = document.querySelector("#heroTitle .ht-main"), l = $("heroLede");
+    if (t && words.title) t.textContent = words.title.replace(/ (\S+)$/, "\u00a0$1");
+    if (l && words.lede) l.textContent = words.lede;
+    if (words.pageTitle) document.title = words.pageTitle;
+  }
+  // Workshop recap
+  if (!onOrBefore(d.workshop_until)) {
+    $("workshop")?.remove();
+    const c2 = $("heroCta2"); if (c2) { c2.textContent = "Find help near you"; c2.setAttribute("href", "#charging"); }
+  }
+  // Status strip
+  const items = (d.status?.items || []).filter(x => onOrAfter(x.from) && onOrBefore(x.until));
+  const sec = $("status"), grid = $("statusGrid");
+  if (!sec || !grid) return;
+  if (!items.length) { sec.hidden = true; return; }
+  grid.innerHTML = items.map(x => `<div><b>${esc(x.big)}</b><span>${esc(x.text)}</span></div>`).join("") + (d.status.asof ? `<p class="asof">${esc(d.status.asof)}</p>` : "");
+  sec.hidden = false;
+}
+getJSON("data/status.json").then(applyDated).catch(err => console.error(err));
 
 /* ---------- Load data ---------- */
 getJSON("data/links.json").then(renderLinks).then(filter).catch(err => {
