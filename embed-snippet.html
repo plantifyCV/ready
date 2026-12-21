@@ -1,0 +1,14 @@
+<!-- Paste into a Weebly "Embed Code" element. Replace the src with the GitHub Pages URL. -->
+<iframe id="elnino-hub" src="https://YOUR-GITHUB-USERNAME.github.io/el-nino-ready/"
+  title="Ready for El Niño: Hayward–Eden Area" loading="lazy"
+  style="width:100%;height:2400px;border:0;display:block"></iframe>
+<script>
+(function(){
+  var f=document.getElementById('elnino-hub');
+  window.addEventListener('message',function(e){
+    if(!e.data||!e.data.elnino||e.source!==f.contentWindow)return;
+    if(e.data.elnino==='height')f.style.height=e.data.h+'px';
+    if(e.data.elnino==='scroll')window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY+e.data.y-80,behavior:'smooth'});
+  });
+})();
+</script>
