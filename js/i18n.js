@@ -24,7 +24,7 @@ const ES = {
 "Back to plantify.org": "Volver a plantify.org",
 "A Plantify community guide": "Una guía comunitaria de Plantify",
 "Ready for El\u00a0Niño": "Listos para El\u00a0Niño",
-"in the Hayward–Eden Area": "en el área de Hayward–Eden",
+"in the San Leandro–Hayward–Eden Area": "en el área de San Leandro–Hayward–Eden",
 "For Hayward, San Leandro, San Lorenzo, Castro Valley and up Crow Canyon. Stay safe this winter, get prepared, and see how native plants and living shorelines protect us for the long run.": "Para Hayward, San Leandro, San Lorenzo, Castro Valley y Crow Canyon. Manténgase a salvo este invierno, prepárese y descubra cómo las plantas nativas y las costas vivas nos protegen a largo plazo.",
 "Emergency safety": "Seguridad en emergencias",
 "Missed the workshop?": "¿Se perdió el taller?",
@@ -416,14 +416,19 @@ function setupToggle() {
   const a = document.getElementById("langToggle"); if (!a) return;
   const other = es ? "en" : "es";
   const u = new URL(location.href); u.searchParams.set("lang", other);
-  a.href = u.pathname + u.search + u.hash;
+  a.href = u.pathname + u.search;
   a.textContent = es ? "English" : "Español";
   a.lang = other;
   a.setAttribute("aria-label", es ? "View in English" : "Ver en español");
-  a.addEventListener("click", e => { e.preventDefault(); const v = new URL(location.href); v.searchParams.set("lang", other); location.href = v.pathname + v.search + location.hash; });
+  a.addEventListener("click", e => { e.preventDefault(); const v = new URL(location.href); v.searchParams.set("lang", other); location.href = v.pathname + v.search; });   // no #section, so the new page opens at the top
 }
 
 if (es) translatePage();
 setupToggle();
+/* After switching language, open at the top (not wherever the browser remembers) */
+if (param && !location.hash) {
+  try { history.scrollRestoration = "manual"; } catch (e) {}
+  addEventListener("load", () => { if (self !== top) parent.postMessage({elnino: "scroll", y: 0}, "*"); else scrollTo(0, 0); });
+}
 return {lang, t, f, locale};
 })();

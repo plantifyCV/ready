@@ -43,7 +43,7 @@ Fun and flyer-inspired (the Nov 14 workshop flyer), while complementing plantify
   - `assets/SanLeandroBG.mp4`: 9.5 MB, for desktop.
   - `assets/SanLeandroBG-sm.mp4`: 2.6 MB at 568x320, for phones and as the fallback.
   - `assets/hero-poster.jpg`: still frame shown before the video plays.
-  - The video is skipped for reduced-motion and data-saver users, and it has a pause button.
+  - The video is skipped for reduced-motion and data-saver users, and there is no pause button (removed Dec 22, 2026 at Lindsey's request).
 - Field guide: `assets/field-guide-outside.jpg` and `field-guide-inside.jpg` (2400px renders of Plantify's 2-page shoreline field guide PDF) show in a `<dialog>` lightbox opened by the first workshop card (`data-lightbox="fieldGuide"`), with tabs, tap-to-zoom and a link to the 46 MB PDF hosted on plantify.org (not in the repo). Inside the Weebly iframe the card opens the PDF in a new tab instead, since a fixed dialog would land somewhere in the tall frame. The other three workshop cards are plain `<div class="step">` cards until they get their own content.
 - Data loads with `fetch`, so preview through a local web server, not by opening the file directly (see README).
 

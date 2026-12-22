@@ -26,15 +26,15 @@ if (inFrame) {
   });
 }
 
-/* ---------- Hero video: pause button, reduced motion, data saver ---------- */
+/* ---------- Hero video: reduced motion, data saver (the pause button was removed Dec 22, 2026) ---------- */
 const hero = document.querySelector(".hero"), vid = document.querySelector(".hero-video"), vt = $("vidToggle");
 if (vid) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData;
-  const setBtn = paused => { vt.textContent = t(paused ? "Play" : "Pause"); vt.setAttribute("aria-pressed", paused); vt.setAttribute("aria-label", t(paused ? "Play background video" : "Pause background video")); };
+  const setBtn = paused => { if (!vt) return; vt.textContent = t(paused ? "Play" : "Pause"); vt.setAttribute("aria-pressed", paused); vt.setAttribute("aria-label", t(paused ? "Play background video" : "Pause background video")); };
   if (still) { vid.removeAttribute("autoplay"); vid.pause(); setBtn(true); }
   vid.addEventListener("play", () => setBtn(false));
   vid.addEventListener("pause", () => setBtn(true));
-  vt.addEventListener("click", () => vid.paused ? vid.play() : vid.pause());
+  vt?.addEventListener("click", () => vid.paused ? vid.play() : vid.pause());
   const last = [...vid.querySelectorAll("source")].pop();
   last?.addEventListener("error", () => { hero.classList.add("novideo"); vid.remove(); });
 }
