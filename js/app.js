@@ -46,12 +46,11 @@ function storm(on) {
   stBtn.textContent = on ? "Exit storm mode" : "Storm mode";
   try { localStorage.setItem("en-storm", on ? "1" : ""); } catch (e) {}
 }
-stBtn.addEventListener("click", () => { storm(!document.body.classList.contains("storm")); scrollToY(document.querySelector(".bar").offsetTop); });
+stBtn.addEventListener("click", () => { storm(!document.body.classList.contains("storm")); spy(); scrollToY(document.querySelector(".bar").offsetTop); });
 try { if (localStorage.getItem("en-storm")) storm(true); } catch (e) {}
 
-/* ---------- Link sections, search and topic chips ---------- */
+/* ---------- Link sections ---------- */
 const box = $("sections"), chips = $("chips");
-let tag = "";
 function renderLinks(data) {
   const T = data.tags;
   box.innerHTML = data.sections.map((s, i) => `
@@ -62,43 +61,36 @@ function renderLinks(data) {
       <span class="tag">${esc(T[x.tag] || x.tag)}</span><h3>${esc(x.name)}</h3><p>${esc(x.about)}</p>
       <small>${esc(new URL(x.url).hostname.replace(/^www\./, ""))}</small></a>`).join("")}
     </div></section>`).join("");
-  chips.innerHTML = `<button class="chip" aria-pressed="true" data-t="">All</button>` +
-    Object.entries(T).map(([k, v]) => `<button class="chip" aria-pressed="false" data-t="${esc(k)}">${esc(v)}</button>`).join("");
   // Sandbags, roads and the map sit right after Emergency safety
   $("emergency")?.after($("local"));
+  // The prep checklist sits between Preparedness and Nature
+  $("nature")?.before($("checklist"));
 }
-function filter() {
-  let shown = 0;
-  box.querySelectorAll(".sec[data-sec]").forEach(sec => {
-    let n = 0;
-    sec.querySelectorAll(".card").forEach(c => {
-      const ok = !tag || c.dataset.g === tag;
-      c.classList.toggle("hide", !ok); if (ok) n++;
-    });
-    sec.classList.toggle("hide", !n); shown += n;
-  });
-  // The hand-written sandbag and road boxes follow the topics they belong to
-  $("sandbags")?.classList.toggle("hide", !!tag && !["home", "help"].includes(tag));
-  $("roads")?.classList.toggle("hide", !!tag && tag !== "roads");
-  const loc = $("local"); if (loc) loc.classList.toggle("hide", !!tag && ["sandbags", "roads"].every(id => $(id)?.classList.contains("hide")));
-  // Say what's filtered, right above the links (they sit below the map, out of sight of the top bar)
-  const note = $("filterNote"), chip = chips.querySelector(`.chip[data-t="${tag}"]`);
-  if (!tag) { note.hidden = true; return; }
-  const what = chip ? `<b>${esc(chip.textContent.trim())}</b>` : "";
-  note.innerHTML = `<span>Showing ${shown} ${shown === 1 ? "link" : "links"} for ${what}.</span><button type="button" id="filterAll">Show all</button>`;
-  note.hidden = false;
-  $("filterAll").onclick = () => { tag = ""; chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.t === "")); filter(); };
-}
-/* Jump down to the filtered links, below the sticky bar */
-function toResults() {
-  const el = $("filterNote").hidden ? box : $("filterNote"), bar = document.querySelector(".bar");
-  scrollToY(el.getBoundingClientRect().top + scrollY - (inFrame ? 0 : (bar ? bar.offsetHeight : 0) + 12));
-}
+
+/* ---------- Section bar: jump links that scroll below the sticky bar, and highlight where you are ---------- */
+const barEl = document.querySelector(".bar"), jumps = [...chips.querySelectorAll("a.chip")];
+const barH = () => (inFrame ? 0 : (barEl ? barEl.offsetHeight : 0));
 chips.addEventListener("click", e => {
-  const b = e.target.closest(".chip"); if (!b) return;
-  tag = b.dataset.t; chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b)); filter();
-  if (tag) toResults();
+  const a = e.target.closest("a.chip"); if (!a || inFrame) return;   // inside the iframe the page-wide handler scrolls the parent
+  const t = document.querySelector(a.getAttribute("href")); if (!t) return;
+  e.preventDefault();
+  scrollToY(t.getBoundingClientRect().top + scrollY - barH() - 8);
+  history.replaceState(null, "", a.getAttribute("href"));
 });
+let spyQueued = false;
+function spy() {
+  spyQueued = false;
+  let cur = null; const stormOn = document.body.classList.contains("storm");
+  jumps.forEach(a => {
+    const t = document.querySelector(a.getAttribute("href"));
+    a.hidden = !t || (stormOn && t.classList.contains("calm"));   // storm mode hides the quieter sections, so hide their links too
+    if (t && !a.hidden && t.getBoundingClientRect().top - barH() - 40 <= 0) cur = a;
+  });
+  jumps.forEach(a => a === cur ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  if (cur && chips.scrollWidth > chips.clientWidth) chips.scrollTo({left: cur.offsetLeft - 24, behavior: "smooth"});
+}
+if (!inFrame) addEventListener("scroll", () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(spy); } }, {passive: true});
+
 
 /* ---------- Prep checklist (ticks saved in this browser, by item id) ---------- */
 const ck = $("chks");
@@ -187,7 +179,7 @@ function applyDated(d) {
 getJSON("data/status.json").then(applyDated).catch(err => console.error(err));
 
 /* ---------- Load data ---------- */
-getJSON("data/links.json").then(renderLinks).then(filter).catch(err => {
+getJSON("data/links.json").then(renderLinks).then(spy).catch(err => {
   console.error(err);
   box.innerHTML = `<p class="loading">The resource list couldn't load. Try refreshing the page. If you're opening this file directly from your computer, run a small local web server instead.</p>`;
 });

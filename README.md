@@ -49,7 +49,7 @@ Open `data/links.json`. Find the section it belongs in (`emergency`, `prep` or `
 {"tag":"alerts","name":"AC Alert","about":"Register for Alameda County's emergency texts, calls and emails.","url":"https://www.alamedacountyca.gov/ready/connect.htm","urgent":true},
 ```
 
-- `tag` decides which topic chip it shows under. Use one of: `alerts`, `live`, `roads`, `help`, `home`, `land`, `science`, `nature`.
+- `tag` is the small colored topic label on the card. Use one of: `alerts`, `live`, `roads`, `help`, `home`, `land`, `science`, `nature`.
 - `name` is the title, and `about` is the one-sentence description.
 - `url` is the full web address, starting with `https://`.
 - `"urgent":true` (optional) gives it a red "Urgent" badge and keeps it visible in storm mode. Leave it off for everything else.

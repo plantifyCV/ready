@@ -504,3 +504,10 @@ dialog.lightbox::backdrop{background:#0d1a38d9}
 }
 .lb-view img[hidden]{display:none}
 @media(max-width:560px){.lb-tabs{flex-wrap:nowrap}.lb-tabs button{flex:1;font-size:13px;padding:8px 6px;white-space:nowrap}}
+
+/* Section bar: jump links (plain pills, no topic dots); the one for the section you're in is filled */
+.jump .chip{text-decoration:none;padding:0 14px;white-space:nowrap}
+.jump .chip::before{display:none}
+.jump .chip:hover{border-color:var(--blue)}
+.jump .chip[aria-current=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.jump .chip[hidden]{display:none}
