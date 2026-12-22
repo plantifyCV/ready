@@ -565,3 +565,7 @@ html.compact .hero-video,html.compact #heroLede,html.compact .hero .cta{display:
 html.compact .hero-text{padding-bottom:64px}
 html.compact .hero-waves{height:44px}
 @media (max-width:700px){.compact-bar .btn{flex:1 1 100%;justify-content:center;text-align:center}}
+
+/* Source links in the live-data note */
+.live-src a{color:#fff;text-decoration:underline;text-decoration-color:var(--sun);text-underline-offset:3px;text-decoration-thickness:2px}
+.live-src a:hover{color:var(--sun)}
