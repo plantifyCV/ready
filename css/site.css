@@ -470,3 +470,37 @@ footer .disclaimer strong{color:#fff}
 .filter-note{margin:18px 0 0;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--blue);font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .filter-note[hidden]{display:none}
 .filter-note button{font:inherit;font-weight:700;font-size:14px;cursor:pointer;margin-left:auto;padding:6px 14px;border-radius:999px;border:2px solid var(--blue);background:transparent;color:var(--ink)}
+
+/* Workshop card that opens the field guide */
+.steps button.step{width:100%;font:inherit;text-align:start;border:0;cursor:pointer}
+.steps button.step:hover{transform:translateX(4px)}
+.steps button.step:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+.step-cta{display:block;margin-top:4px;font-style:normal;font-weight:700;font-size:13.5px;color:#2f5fae}
+.step-cta::after{content:" →"}
+
+/* Lightbox (no vh units: the dialog is pinned to the window edges instead) */
+html.lb-open{overflow:hidden}
+dialog.lightbox{position:fixed;inset:16px;width:auto;height:auto;max-width:1200px;max-height:none;margin:auto;padding:0;border:0;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008;overflow:hidden}
+dialog.lightbox[open]{display:flex;flex-direction:column}
+dialog.lightbox::backdrop{background:#0d1a38d9}
+.lb-head{display:flex;align-items:flex-start;gap:12px;padding:14px 16px 8px}
+.lb-head h2{flex:1;margin:0;font-family:"Lilita One",sans-serif;font-weight:400;font-size:22px;line-height:1.15;color:var(--navy)}
+.lb-head h2 span{display:block;font-family:Raleway,sans-serif;font-size:13.5px;font-weight:600;color:var(--soft);margin-top:2px}
+.lb-close{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.lb-tabs{display:flex;gap:6px;padding:0 16px 10px;flex-wrap:wrap}
+.lb-tabs button{font:inherit;font-size:14px;font-weight:700;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.lb-tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.lb-view{flex:1;min-height:0;overflow:auto;background:#f3efe2;display:flex;align-items:center;justify-content:center;-webkit-overflow-scrolling:touch}
+.lb-view img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;cursor:zoom-in}
+.lightbox.zoomed .lb-view{display:block}
+.lightbox.zoomed .lb-view img{max-width:none;max-height:none;width:2400px;cursor:zoom-out}
+.lb-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px 14px}
+.lb-zoom{font:inherit;font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;border:2px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+.lb-dl{font-weight:700;font-size:14px;color:light-dark(#2f5fae,#9cc2ff)}
+@media(max-width:560px){
+ dialog.lightbox{inset:8px;border-radius:14px}
+ .lb-head h2{font-size:19px}
+ .lightbox.zoomed .lb-view img{width:1600px}
+}
+.lb-view img[hidden]{display:none}
+@media(max-width:560px){.lb-tabs{flex-wrap:nowrap}.lb-tabs button{flex:1;font-size:13px;padding:8px 6px;white-space:nowrap}}

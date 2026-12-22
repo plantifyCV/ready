@@ -7,7 +7,7 @@
 <meta name="description" content="A Plantify community guide for the 2026–27 El Niño winter in Hayward, San Leandro, San Lorenzo, Castro Valley and up Crow Canyon: alerts, shelters, sandbags, prep and the living shoreline.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Playfair+Display:ital,wght@0,700;1,600&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=20261221p">
+<link rel="stylesheet" href="css/site.css?v=20261221s">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ico-rain" viewBox="0 0 48 48"><path d="M14 30a9 9 0 0 1 1.2-17.9A12 12 0 0 1 38 16a7 7 0 0 1-1 14Z" fill="currentColor"/><path d="M16 35l-2 6M24 35l-2 6M32 35l-2 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol></svg>
@@ -71,7 +71,7 @@
  </div>
  <!-- Workshop topics: plain cards for now. To make one clickable later, change its <div class="step"> back to <a class="step" href="..."> (they used to jump to #nature, #prep, #emergency, #nature) and its </div> to </a>. -->
  <ol class="steps">
-  <li><div class="step"><svg class="ico" aria-hidden="true"><use href="#ico-rain"/></svg><span><b>Native plants and shoreline ecology</b>How marsh and native plants buffer storms and tides.</span></div></li>
+  <li><button type="button" class="step" data-lightbox="fieldGuide" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#ico-rain"/></svg><span><b>Native plants and shoreline ecology</b>How marsh and native plants buffer storms and tides.<em class="step-cta">See Plantify's shoreline field guide</em></span></button></li>
   <li><div class="step"><svg class="ico" aria-hidden="true"><use href="#ico-rain"/></svg><span><b>Climate science and the Super El Niño</b>What's happening in the Pacific and what it means here.</span></div></li>
   <li><div class="step"><svg class="ico" aria-hidden="true"><use href="#ico-rain"/></svg><span><b>Disaster preparedness tools</b>Alerts, shelters, sandbags, kits and plans.</span></div></li>
   <li><div class="step"><svg class="ico" aria-hidden="true"><use href="#ico-rain"/></svg><span><b>Long-term solutions and the First Mile Levee</b>Living levees and the Hayward–Eden shoreline plans.</span></div></li>
@@ -80,6 +80,26 @@
 </div>
 </details>
 </section>
+
+<!-- ============ FIELD GUIDE LIGHTBOX (opened by the first workshop card) ============ -->
+<dialog class="lightbox" id="fieldGuide" aria-labelledby="fgTitle">
+ <div class="lb-head">
+  <h2 id="fgTitle">Take a Walk along the Shoreline <span>Plantify's Hayward &amp; Eden Area field guide</span></h2>
+  <button type="button" class="lb-close" data-close aria-label="Close">×</button>
+ </div>
+ <div class="lb-tabs" role="tablist" aria-label="Guide side">
+  <button type="button" role="tab" aria-selected="true" data-page="0">Outside: plants &amp; map</button>
+  <button type="button" role="tab" aria-selected="false" data-page="1">Inside: shorebirds</button>
+ </div>
+ <div class="lb-view" tabindex="0">
+  <img src="assets/field-guide-outside.jpg" data-src="assets/field-guide-outside.jpg" width="2400" height="1855" loading="lazy" alt="Outside of the trifold: photos of twelve native marsh plants, including alkali heath, marsh baccharis, pickleweed and coyote brush, beside a trail map of the Hayward Regional Shoreline from San Lorenzo to the Hayward Shoreline Interpretive Center.">
+  <img src="assets/field-guide-inside.jpg" data-src="assets/field-guide-inside.jpg" width="2400" height="1855" loading="lazy" alt="Inside of the trifold: shorebird identification guide for the American avocet, black-necked stilt, snowy egret, western sandpiper, long-billed dowitcher, marbled godwit and western willet, plus rare species: Ridgway's rail, snowy plover and California least tern." hidden>
+ </div>
+ <div class="lb-foot">
+  <button type="button" class="lb-zoom" aria-pressed="false">Zoom in</button>
+  <a class="lb-dl" href="https://www.plantify.org/uploads/5/0/0/3/50032585/hayward___eden_area_shoreline_field_guide__adjusted_border_.pdf" target="_blank" rel="noopener">Download the PDF (46 MB, for printing)</a>
+ </div>
+</dialog>
 
 <!-- ============ SEARCH / FILTER BAR ============ -->
 <nav class="bar" aria-label="Filter resources by topic">
@@ -201,9 +221,9 @@
 <p>Last reviewed December 21, 2026.</p>
 </div></footer>
 
-<script src="js/app.js?v=20261221p"></script>
-<script src="js/live.js?v=20261221p"></script>
-<script src="js/map.js?v=20261221p"></script>
-<script src="js/near.js?v=20261221p"></script>
+<script src="js/app.js?v=20261221s"></script>
+<script src="js/live.js?v=20261221s"></script>
+<script src="js/map.js?v=20261221s"></script>
+<script src="js/near.js?v=20261221s"></script>
 </body>
 </html>

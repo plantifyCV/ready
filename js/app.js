@@ -128,6 +128,32 @@ function prog() {
 ck.addEventListener("change", prog);
 $("reset").addEventListener("click", () => { ck.querySelectorAll("input").forEach(x => x.checked = false); prog(); });
 
+/* ---------- Lightbox (field guide) ----------
+   Opens a <dialog> with page images. Inside the Weebly iframe a fixed dialog would land somewhere in the
+   tall frame, so there the PDF opens in a new tab instead. */
+document.querySelectorAll("[data-lightbox]").forEach(btn => btn.addEventListener("click", () => {
+  const dlg = $(btn.dataset.lightbox); if (!dlg) return;
+  if (inFrame || !dlg.showModal) { const dl = dlg.querySelector(".lb-dl"); if (dl) window.open(dl.href, "_blank", "noopener"); return; }
+  dlg.showModal(); document.documentElement.classList.add("lb-open");
+  dlg.querySelector(".lb-close").focus();
+}));
+document.querySelectorAll("dialog.lightbox").forEach(dlg => {
+  const view = dlg.querySelector(".lb-view"), imgs = [...view.querySelectorAll("img")], tabs = [...dlg.querySelectorAll("[data-page]")], zoom = dlg.querySelector(".lb-zoom");
+  const setZoom = on => { dlg.classList.toggle("zoomed", on); zoom.setAttribute("aria-pressed", on); zoom.textContent = on ? "Fit to screen" : "Zoom in"; };
+  const show = i => { imgs.forEach((im, k) => im.hidden = k !== i); tabs.forEach((t, k) => t.setAttribute("aria-selected", k === i)); setZoom(false); view.scrollTo(0, 0); };
+  tabs.forEach((t, i) => t.onclick = () => show(i));
+  zoom.onclick = () => setZoom(!dlg.classList.contains("zoomed"));
+  imgs.forEach(im => im.addEventListener("click", e => {   // tap the picture to zoom in on that spot
+    if (dlg.classList.contains("zoomed")) return;
+    const r = im.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    setZoom(true); requestAnimationFrame(() => view.scrollTo(fx * im.offsetWidth - view.clientWidth / 2, fy * im.offsetHeight - view.clientHeight / 2));
+  }));
+  dlg.querySelector("[data-close]").onclick = () => dlg.close();
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });   // tap outside the box
+  dlg.addEventListener("close", () => { document.documentElement.classList.remove("lb-open"); setZoom(false); });
+  document.addEventListener("keydown", e => { if (dlg.open && (e.key === "ArrowRight" || e.key === "ArrowLeft")) show(e.key === "ArrowRight" ? 1 : 0); });
+});
+
 /* ---------- Dated content (data/status.json) ----------
    Status boxes show from "from" through "until", then hide. After season.until the hero
    switches to the evergreen wording; after workshop_until the workshop recap hides.
