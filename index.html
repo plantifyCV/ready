@@ -16,7 +16,7 @@
   window.ElNinoOpen = new Promise(function (r) { window.ElNinoOpened = r; });
 })();
 </script>
-<link rel="stylesheet" href="css/site.css?v=20261222j">
+<link rel="stylesheet" href="css/site.css?v=20261222k">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ico-rain" viewBox="0 0 48 48"><path d="M14 30a9 9 0 0 1 1.2-17.9A12 12 0 0 1 38 16a7 7 0 0 1-1 14Z" fill="currentColor"/><path d="M16 35l-2 6M24 35l-2 6M32 35l-2 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol></svg>
@@ -30,12 +30,14 @@
  </video>
  <div class="hero-shade" aria-hidden="true"></div>
  <div class="hero-rain" aria-hidden="true"></div>
+ <div class="hero-wx" id="heroWx" aria-hidden="true"></div><!-- live weather effect, js/weather.js -->
  <div class="hero-text wrap">
   <a class="hero-logo" href="https://www.plantify.org/" target="_top" aria-label="Back to plantify.org"><img src="https://www.plantify.org/uploads/5/0/0/3/50032585/published/plantifylogo-white.png" alt="Plantify" width="150" height="45"><span class="hero-back">← plantify.org</span></a>
   <p class="kicker">A Plantify community guide</p>
   <h1 id="heroTitle"><span class="ht-main">Ready for El&nbsp;Niño</span> <span>in the San Leandro–Hayward–Eden Area</span></h1>
   <p class="lede" id="heroLede">For Hayward, San Leandro, San Lorenzo, Castro Valley and up Crow Canyon. Stay safe this winter, get prepared, and see how native plants and living shorelines protect us for the long run.</p>
   <div class="cta"><a href="#emergency" class="btn sun">Emergency safety</a><a href="#workshop" class="btn ghost" id="heroCta2">Missed the workshop?</a></div>
+  <a class="wx-now" id="wxNow" target="_blank" rel="noopener" hidden></a>
  </div>
  <a class="lang-toggle" id="langToggle" href="?lang=es" lang="es" aria-label="Ver en español">Español</a>
  <svg class="hero-waves" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
@@ -248,10 +250,11 @@
 <p>Last reviewed December 21, 2026.</p>
 </div></footer>
 
-<script src="js/i18n.js?v=20261222j"></script>
-<script src="js/app.js?v=20261222j"></script>
-<script src="js/live.js?v=20261222j"></script>
-<script src="js/map.js?v=20261222j"></script>
-<script src="js/near.js?v=20261222j"></script>
+<script src="js/i18n.js?v=20261222k"></script>
+<script src="js/app.js?v=20261222k"></script>
+<script src="js/live.js?v=20261222k"></script>
+<script src="js/weather.js?v=20261222k"></script>
+<script src="js/map.js?v=20261222k"></script>
+<script src="js/near.js?v=20261222k"></script>
 </body>
 </html>

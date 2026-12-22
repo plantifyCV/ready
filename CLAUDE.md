@@ -28,6 +28,7 @@ Fun and flyer-inspired (the Nov 14 workshop flyer), while complementing plantify
 - Main colors are blues #5b8cd8 (`--blue`) and #86b2f3 (`--sky`), chosen by Lindsey in place of the flyer's lavender: no purple. Also navy #1a2d5a, sunny yellow #f6d23a and flower pink. Plantify mint #52ae8c (text-safe #1d7656) and charcoal #292929 for the Plantify band. Alarm red only for urgent things.
 - Fonts: Lilita One for big headings (like the flyer); Playfair Display italic for small kicker lines and the Plantify band heading, and Raleway with lining numerals for body text (both are Plantify's site fonts).
 - Hero: background video of San Leandro Marina (aerial, golden hour) with a navy shade and a layered wave edge (the rain overlay `.hero-rain` is hidden for now; delete the `display:none` line at the end of site.css to bring it back).
+- Live weather effect (Dec 21, 2026, Toku's idea; `js/weather.js`): the hero shows the current weather at Plantify's community garden (20097 Mission Blvd, Hayward; 37.6863,-122.1026 from the Esri geocoder) as rain, a soft thunderstorm glow (no strobe), clouds, fog, sun or a starry night, plus a line "Now near Plantify's community garden: Light rain, 54°F" linking the NWS forecast. When NWS has a flood warning or advisory out for the area, the waves rise and the line names it. A fixed place, not the visitor's location (no location prompt, nothing sent anywhere). Reduced motion: only the tint and the line. Paused while the hero is off screen. Preview with `?weather=storm|heavy|rain|light|drizzle|chance|fog|cloudy|partly|sun|night` and `&flood=warning|advisory`. The hero gets class `sky-<kind>`; never name it `wx-sun`/`wx-fog` (those are layer classes).
 - Section headers are colored bands: map blue, Emergency coral, Prep yellow, Nature mint. Each topic tag has its own color.
 - Light and dark themes. Phone-first: most people see it in the iframe on a phone.
 - **Never use vh units**: the iframe grows to fit the page, so vh would keep growing with it.
@@ -38,6 +39,7 @@ Fun and flyer-inspired (the Nov 14 workshop flyer), while complementing plantify
 - `js/live.js`: fetches the live feeds, refreshes them on timers, fills the "Live now" strip, and shares the data through `ElNinoLive.on()` / `ElNinoLive.get()`.
 - `js/map.js`: the Leaflet map (`window.ElNinoMap`).
 - `js/near.js`: the "Find help near you" address lookup.
+- `js/weather.js`: the live weather effect over the hero (see Design).
 - `js/i18n.js` (loads first): English/Spanish. `window.I18N = {lang, t, f, locale}`. Language from `?lang=es|en`, else localStorage `en-lang`, else the browser language. `ES` maps exact English text to Spanish: static page text and attributes are swapped on load; scripts call `t("English {n}", {n})`; data files carry `*_es` fields read with `f(item, "field")`; dates use `I18N.locale`. The hero has an `#langToggle` link (a real `?lang=` link, so it's shareable). **Any new English text needs a Spanish entry** (an `ES` line or an `_es` field), or it shows in English on the Spanish page.
 - Editable content, each file with a `_readme`: `data/links.json`, `data/places.json`, `data/checklist.json`, `data/partners.json`, `data/status.json`. Sandbag and road rows are still hand-written in `index.html`.
 - Video:
@@ -72,6 +74,7 @@ Fun and flyer-inspired (the Nov 14 workshop flyer), while complementing plantify
 
 ## Live data sources (checked Dec 21, 2026; all readable straight from the browser unless noted)
 - NWS alerts: api.weather.gov, for 3 points across the area.
+- Weather at the garden (hero effect): api.weather.gov hourly forecast for 37.6863,-122.1026, replaced by the latest reading from station KHWD (Hayward airport) or KOAK (Oakland airport) when one is under 90 minutes old. KHWD had sent nothing since Dec 17 when checked Dec 21, 2026, so KOAK is used for now.
 - County road closures: the public ArcGIS layer behind gap.acgov.org/oes_road_closures_conditions/ → services5.arcgis.com/ROBnTHSNjoZ2Wm1P/arcgis/rest/services/Road_Closures_public/FeatureServer (layer 1 Closures, 2 Detours, 0 Blocks; filter `activeincid='Yes'`). Covers unincorporated county roads only, not city streets.
 - San Lorenzo Creek gauge: USGS waterservices.usgs.gov, site 11181040 (flow and gage height, every 15 minutes). No official flood stage found for it, so the page only shows rising, steady or falling.
 - Tides: NOAA CO-OPS api.tidesandcurrents.noaa.gov, station 9414750 (Alameda). The tile fetches 30 days of high/low predictions and also shows the highest tide in that window, which covers king tides every year.

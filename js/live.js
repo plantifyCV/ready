@@ -11,6 +11,9 @@ const TIDE_STATION = "9414750";                                          // Alam
 const COUNTY = "https://services5.arcgis.com/ROBnTHSNjoZ2Wm1P/arcgis/rest/services/Road_Closures_public/FeatureServer";
 const PGE = "https://ags.pge.esriemcs.com/arcgis/rest/services/43/outages/MapServer/4"; // unofficial: what PG&E's own map uses
 const MAP_MIN_CUSTOMERS = 8;                                             // smaller outages are counted but not drawn on the map
+const GARDEN = "37.6863,-122.1026";                                     // Plantify's community garden, 20097 Mission Blvd, Hayward (Esri geocoder)
+const WX_STATIONS = ["KHWD", "KOAK"];                                    // Hayward airport, then Oakland airport
+let wxHourly = null;                                                     // the garden's hourly forecast address, looked up once
 
 const data = {}, subs = {}, errs = {};
 const emit = k => (subs[k] || []).forEach(cb => cb(data[k], errs[k]));
@@ -28,6 +31,26 @@ const feeds = {
       (j.features || []).forEach(f => seen.set(f.id, f));
     }
     return [...seen.values()];
+  }},
+  /* Weather at Plantify's garden, for the hero's weather effect (js/weather.js).
+     Uses a station reading from the last 90 minutes when there is one, else the forecast for this hour. */
+  weather: {every: 15, load: async () => {
+    const geo = {headers: {Accept: "application/geo+json"}};
+    if (!wxHourly) wxHourly = (await getJSON("https://api.weather.gov/points/" + GARDEN, geo)).properties.forecastHourly;
+    const per = (await getJSON(wxHourly, geo)).properties.periods || [];
+    const now = Date.now(), p = per.find(x => new Date(x.endTime) > now) || per[0];
+    if (!p) throw new Error("no forecast");
+    const out = {text: p.shortForecast, temp: p.temperature, day: p.isDaytime, src: "forecast", t: new Date(p.startTime)};
+    for (const st of WX_STATIONS) {
+      try {
+        const o = (await getJSON(`https://api.weather.gov/stations/${st}/observations/latest`, geo)).properties;
+        if (!o.textDescription || now - new Date(o.timestamp) > 90 * 60 * 1000) continue;
+        out.text = o.textDescription; out.src = "obs"; out.station = st; out.t = new Date(o.timestamp);
+        if (o.temperature && o.temperature.value != null) out.temp = Math.round(o.temperature.value * 9 / 5 + 32);
+        break;
+      } catch (e) { /* try the next station */ }
+    }
+    return out;
   }},
   /* San Lorenzo Creek: latest gage height and flow, plus the trend over the last hour */
   creek: {every: 15, load: async () => {

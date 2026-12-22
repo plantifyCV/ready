@@ -573,3 +573,66 @@ html.compact .hero-waves{height:44px}
 /* Places list: the 'possible sites' warning sits under the list title (Dec 21, 2026) */
 .plist-box summary .map-warn{display:block;margin:4px 0 0;font-size:14px;font-weight:700;color:light-dark(#b3261e,#ff9b8f);line-height:1.35}
 .plist-box + .map-official{margin-top:10px}
+
+/* ---------- Live weather effect over the hero (js/weather.js, Dec 21, 2026) ----------
+   Layers sit between the shade and the text. Kinds: storm, heavy, rain, light, drizzle, chance,
+   fog, cloudy, partly, sun, night (class sky-<kind> on .hero); .wx-flood raises the waves. Preview with ?weather=storm etc. */
+.hero-wx{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.6s ease}
+.hero-wx.on{opacity:1}
+.hero-wx i,.hero-wx b{position:absolute;display:block}
+/* rain */
+.wx-drop{top:-60px;width:1.5px;height:46px;border-radius:2px;background:linear-gradient(#fff0,#dbe9ffcc);transform:rotate(12deg);animation:wxFall .8s linear infinite}
+.wx-fine{height:22px;width:1px}
+.hero.sky-heavy .wx-drop,.hero.sky-storm .wx-drop{height:60px;width:2px}
+@keyframes wxFall{to{transform:translate(-120px,var(--fall,760px)) rotate(12deg)}}
+/* clouds */
+.wx-cloud{aspect-ratio:3/1;border-radius:50%;background:radial-gradient(ellipse at 50% 60%,#ffffff55 0%,#ffffff2a 40%,#fff0 70%);animation:wxDrift 100s linear infinite}
+.hero.sky-cloudy .wx-cloud{background:radial-gradient(ellipse at 50% 60%,#e8eef866 0%,#c9d4e633 45%,#fff0 70%)}
+.hero.sky-rain .wx-cloud,.hero.sky-light .wx-cloud,.hero.sky-drizzle .wx-cloud,.hero.sky-chance .wx-cloud{background:radial-gradient(ellipse at 50% 60%,#9fb0c866 0%,#7f90aa33 45%,#0000 70%)}
+.hero.sky-heavy .wx-cloud,.hero.sky-storm .wx-cloud{background:radial-gradient(ellipse at 50% 60%,#2b3550b3 0%,#2b355066 45%,#0000 70%)}
+@keyframes wxDrift{from{transform:translateX(-60%)}to{transform:translateX(160%)}}
+/* darker sky for rain and storms */
+.hero.sky-rain .hero-wx,.hero.sky-light .hero-wx,.hero.sky-drizzle .hero-wx{background:#1a2d5a33}
+.hero.sky-heavy .hero-wx,.hero.sky-storm .hero-wx{background:#0d183866}
+.hero.sky-cloudy .hero-wx{background:#5f6f8a2e}
+/* thunderstorm: a soft, slow brightening every ten seconds or so (no strobe) */
+.wx-flash{inset:0;background:radial-gradient(ellipse at 70% 10%,#eef3ff 0%,#eef3ff00 70%);opacity:0;animation:wxFlash 10s ease-out infinite 2s}
+@keyframes wxFlash{0%,88%{opacity:0}90%{opacity:.38}100%{opacity:0}}
+/* fog */
+.wx-fog{left:-50%;width:200%;top:20%;height:70%;background:linear-gradient(180deg,#fff0,#e9eef633 35%,#e9eef64d 60%,#fff0);animation:wxFog 40s ease-in-out infinite alternate}
+.wx-fog2{top:45%;opacity:.8;animation-duration:55s;animation-direction:alternate-reverse}
+@keyframes wxFog{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+/* sun */
+.wx-sun{top:-180px;right:-120px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,#ffe58fcc 0%,#f6d23a55 28%,#f6d23a00 62%);animation:wxGlow 8s ease-in-out infinite alternate}
+.wx-sun2{top:-60px;right:40px;width:260px;height:260px;background:radial-gradient(circle,#fff8d6aa 0%,#fff8d600 65%);animation-duration:5s;animation-direction:alternate-reverse}
+@keyframes wxGlow{from{opacity:.75}to{opacity:1}}
+/* night */
+.hero.sky-night .hero-wx{background:linear-gradient(180deg,#0a1430a6,#0a143033 70%)}
+.wx-moon{top:34px;right:12%;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 38% 38%,#fffbea 0%,#f3ead0 55%,#e6dcc0 70%);box-shadow:0 0 40px 12px #fff6d433}
+.wx-star{width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 4px #fff;animation:wxTwinkle 4s ease-in-out infinite}
+@keyframes wxTwinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@media(max-width:700px){.wx-moon{top:64px;right:20px;width:46px;height:46px}.wx-sun{width:340px;height:340px;top:-130px;right:-110px}.wx-sun2{width:170px;height:170px;top:-40px;right:10px}}
+/* flood: the waves rise and slosh while a flood warning or advisory is out */
+.hero-waves{transition:height 2.5s ease}
+.hero.wx-flood .hero-waves{height:clamp(70px,12vw,150px)}
+.hero.wx-flood-warning .hero-waves{height:clamp(84px,15vw,180px)}
+.hero.wx-flood .hero-text{padding-bottom:clamp(110px,16vw,200px);transition:padding 2.5s ease}
+.hero.wx-flood .hero-waves .w1{animation:wxSlosh 5s ease-in-out infinite alternate}
+.hero.wx-flood .hero-waves .w2{animation:wxSlosh 6.5s ease-in-out infinite alternate-reverse}
+@keyframes wxSlosh{from{transform:translate(-2%,4px)}to{transform:translate(2%,-4px)}}
+/* the conditions line */
+.wx-now{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;margin-top:16px;padding:7px 14px;border-radius:16px;background:#0d1838a6;border:1px solid #ffffff40;color:#fff;font-size:14px;line-height:1.4;text-decoration:none;max-width:100%}
+.wx-now[hidden]{display:none}
+.wx-now b{color:var(--sun)}
+.wx-now .wx-lead{opacity:.9}
+.wx-now .wx-flood-note{font-weight:700;color:#ffd2cc}
+.wx-now .wx-ext{opacity:.7;font-size:12px}
+.wx-now:hover,.wx-now:focus-visible{background:#0d1838d9;border-color:var(--sun)}
+html.compact .wx-now{margin-top:10px}
+/* paused while off screen; no motion for people who asked for less */
+.hero.wx-paused .hero-wx *,.hero.wx-paused .hero-waves path{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+ .hero-wx .wx-drop,.hero-wx .wx-flash{display:none}
+ .hero-wx *,.hero.wx-flood .hero-waves path{animation:none!important}
+ .hero-wx,.hero-waves,.hero.wx-flood .hero-text{transition:none}
+}

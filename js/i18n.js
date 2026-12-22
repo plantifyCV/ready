@@ -384,7 +384,31 @@ const ES = {
 /* ---------- Language switch and note ---------- */
 "Español": "English",
 "Ver en español": "View in English",
-"Spanish translation: it may contain errors. When in doubt, check the official source or call the listed number.": "Traducción al español: puede contener errores. Si tiene dudas, consulte la fuente oficial o llame al número indicado."
+"Spanish translation: it may contain errors. When in doubt, check the official source or call the listed number.": "Traducción al español: puede contener errores. Si tiene dudas, consulte la fuente oficial o llame al número indicado.",
+/* Live weather line in the hero (js/weather.js) */
+"Now near Plantify's community garden:": "Ahora cerca del huerto comunitario de Plantify:",
+"This hour near Plantify's community garden:": "Pronóstico para esta hora cerca del huerto comunitario de Plantify:",
+"Weather preview:": "Vista previa del clima:",
+"National Weather Service forecast": "Pronóstico del Servicio Meteorológico Nacional",
+"{e} in effect": "{e} vigente",
+"Thunderstorms": "Tormentas eléctricas",
+"Heavy rain": "Lluvia fuerte",
+"Chance of rain": "Posibilidad de lluvia",
+"Drizzle": "Llovizna",
+"Light rain": "Lluvia ligera",
+"Showers": "Chubascos",
+"Rain": "Lluvia",
+"Fog": "Niebla",
+"Haze": "Bruma",
+"Mostly cloudy": "Mayormente nublado",
+"Cloudy": "Nublado",
+"Partly cloudy": "Parcialmente nublado",
+"Partly sunny": "Parcialmente soleado",
+"Mostly sunny": "Mayormente soleado",
+"Mostly clear": "Mayormente despejado",
+"Sunny": "Soleado",
+"Clear skies": "Cielo despejado",
+"Windy": "Ventoso"
 };
 
 const norm = s => s.replace(/\s+/g, " ").trim();

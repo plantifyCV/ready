@@ -155,6 +155,7 @@ If you (or a helper) change anything in `css/` or `js/`, also update the version
 The "Live now" strip and the map pull fresh public data while the page is open:
 
 - **Weather alerts and radar:** National Weather Service / NOAA
+- **Weather effect at the top of the page:** National Weather Service conditions at Plantify's community garden (rain, clouds, fog, sun or stars; the waves rise during a flood warning or advisory). To see how each one looks, add `?weather=rain` (or `storm`, `heavy`, `light`, `drizzle`, `chance`, `fog`, `cloudy`, `partly`, `sun`, `night`) to the page address, and `&flood=warning` to see the flood waves.
 - **County road closures:** Alameda County Public Works (unincorporated county roads only, not city streets)
 - **San Lorenzo Creek level:** U.S. Geological Survey stream gauge
 - **Bay tides:** NOAA tide predictions (Alameda station)
