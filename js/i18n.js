@@ -60,7 +60,7 @@ const ES = {
 "City of Hayward": "Ciudad de Hayward",
 "Open the guide": "Abrir la guía",
 "See the full guide": "Ver la guía completa",
-"Show less": "Ver menos",
+"Hide the map": "Ocultar el mapa",
 "Current El Niño status": "Estado actual de El Niño",
 "Nov": "nov",
 "Native Plant Ecosystem Shoreline Walk & Workshop": "Caminata y taller sobre el ecosistema de plantas nativas de la costa",

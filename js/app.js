@@ -40,33 +40,36 @@ if (vid) {
 }
 
 /* ---------- Compact view (?view=compact, for the Weebly embed) ----------
-   Shows only the header, "Live now", the 911 note and a few buttons. Any button, or any link to a part of the
-   page that is hidden, opens the full guide in place (the iframe grows with it). "Show less" folds it back. */
+   Shows only the header, "Live now", the 911 note, three buttons and the disclaimer.
+   - "See the full guide" and "Emergency safety" open the full page (no ?view=compact) in a new tab.
+   - "Find help near you" shows just the map section here in the frame (and loads the map then); tap again to hide it.
+   - Links to other hidden parts of the page open the full guide in a new tab at that section. */
 const root = document.documentElement;
 if (root.classList.contains("compact")) {
-  // Hold the video back until the guide is opened, so the embed loads fast
-  const srcs = vid ? [...vid.querySelectorAll("source")] : [];
-  if (vid) { vid.removeAttribute("autoplay"); srcs.forEach(s => s.remove()); vid.load(); }
-  const isOpen = () => root.classList.contains("expanded");
-  const open = target => {
-    if (!isOpen()) {
-      root.classList.add("expanded");
+  // No background video in the compact view
+  if (vid) { vid.removeAttribute("autoplay"); vid.querySelectorAll("source").forEach(s => s.remove()); vid.load(); }
+  const fullURL = hash => { const u = new URL(location.href); u.searchParams.delete("view"); u.hash = hash || ""; return u.href; };
+  document.querySelectorAll("#compactBar [data-full]").forEach(l => { l.href = fullURL(l.dataset.full); });
+  const mapBtn = $("cbMap"), mapSec = $("charging");
+  const showMap = on => {
+    root.classList.toggle("map-open", on);
+    mapBtn.setAttribute("aria-expanded", on);
+    mapBtn.innerHTML = on ? `${t("Hide the map")} <span aria-hidden="true">▴</span>` : t("Find help near you");
+    if (on) {
       window.ElNinoOpened?.();
-      if (vid && srcs.length && !vid.querySelector("source")) { srcs.forEach(s => vid.appendChild(s)); vid.load(); }
-      if (vid && !(matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData)) vid.play().catch(() => {});
       window.ElNinoMap?.ready.then(m => m && m.invalidateSize());
+      // In the iframe, grow the frame first so the host page can scroll down to the map
+      if (inFrame) parent.postMessage({elnino: "height", h: Math.ceil(document.body.getBoundingClientRect().height)}, "*");
+      scrollToY(mapSec.getBoundingClientRect().top + scrollY - (inFrame ? 0 : 12));
     }
-    // In the iframe, grow the frame first so the host page is tall enough to scroll to the section
-    if (inFrame) parent.postMessage({elnino: "height", h: Math.ceil(document.body.getBoundingClientRect().height)}, "*");
-    if (target) { const el = document.querySelector(target); if (el) scrollToY(el.getBoundingClientRect().top + scrollY - (inFrame ? 0 : 70)); }
   };
-  const close = () => { root.classList.remove("expanded"); vid?.pause(); scrollToY(0); };
-  document.querySelectorAll("#compactBar [data-open]").forEach(b => b.addEventListener("click", () => open(b.dataset.open)));
-  $("cbLess")?.addEventListener("click", close);
-  // A link to a hidden part of the page (like the weather alerts tile) opens the guide first
+  mapBtn.addEventListener("click", () => showMap(!root.classList.contains("map-open")));
   document.addEventListener("click", e => {
-    const l = e.target.closest('a[href^="#"]'); if (!l || isOpen() || l.closest("#compactBar")) return;
-    open();
+    const l = e.target.closest('a[href^="#"]'); if (!l) return;
+    const hash = l.getAttribute("href");
+    if (hash === "#charging") { e.preventDefault(); e.stopImmediatePropagation(); showMap(true); return; }
+    const el = document.querySelector(hash);
+    if (el && !mapSec.contains(el)) { e.preventDefault(); e.stopImmediatePropagation(); window.open(fullURL(hash), "_blank", "noopener"); }
   }, true);
 }
 

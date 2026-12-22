@@ -16,7 +16,7 @@
   window.ElNinoOpen = new Promise(function (r) { window.ElNinoOpened = r; });
 })();
 </script>
-<link rel="stylesheet" href="css/site.css?v=20261222f">
+<link rel="stylesheet" href="css/site.css?v=20261222g">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ico-rain" viewBox="0 0 48 48"><path d="M14 30a9 9 0 0 1 1.2-17.9A12 12 0 0 1 38 16a7 7 0 0 1-1 14Z" fill="currentColor"/><path d="M16 35l-2 6M24 35l-2 6M32 35l-2 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol></svg>
@@ -60,15 +60,13 @@
 </div>
 </section>
 
-<!-- ============ COMPACT VIEW BUTTONS (only with ?view=compact; see js/app.js) ============ -->
+<!-- ============ COMPACT VIEW BUTTONS (only with ?view=compact; see js/app.js) ============
+     "See the full guide" and "Emergency safety" open the full page in a new tab; "Find help near you" shows the map section here. -->
 <section class="compact-bar" id="compactBar" aria-label="Open the guide">
 <div class="wrap">
- <div class="cb-closed">
-  <button type="button" class="btn sun cb-full" data-open="">See the full guide <span aria-hidden="true">▾</span></button>
-  <button type="button" class="btn ghost" data-open="#charging">Find help near you</button>
-  <button type="button" class="btn ghost" data-open="#emergency">Emergency safety</button>
- </div>
- <div class="cb-open"><button type="button" class="btn ghost" id="cbLess">Show less <span aria-hidden="true">▴</span></button></div>
+ <a class="btn sun cb-full" href="./" target="_blank" rel="noopener" data-full="">See the full guide <span aria-hidden="true">↗</span></a>
+ <button type="button" class="btn ghost" id="cbMap" aria-expanded="false" aria-controls="charging">Find help near you</button>
+ <a class="btn ghost" href="./#emergency" target="_blank" rel="noopener" data-full="#emergency">Emergency safety <span aria-hidden="true">↗</span></a>
 </div>
 </section>
 
@@ -250,10 +248,10 @@
 <p>Last reviewed December 21, 2026.</p>
 </div></footer>
 
-<script src="js/i18n.js?v=20261222f"></script>
-<script src="js/app.js?v=20261222f"></script>
-<script src="js/live.js?v=20261222f"></script>
-<script src="js/map.js?v=20261222f"></script>
-<script src="js/near.js?v=20261222f"></script>
+<script src="js/i18n.js?v=20261222g"></script>
+<script src="js/app.js?v=20261222g"></script>
+<script src="js/live.js?v=20261222g"></script>
+<script src="js/map.js?v=20261222g"></script>
+<script src="js/near.js?v=20261222g"></script>
 </body>
 </html>

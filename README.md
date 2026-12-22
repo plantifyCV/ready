@@ -23,7 +23,7 @@ This page explains how to update the site without being a programmer. Most chang
 | `index.html` | The page itself: headings, the El Niño status numbers, sandbag and road lists | Sometimes (see below) |
 | `assets/` | Pictures, logos and the background video | When adding a logo |
 | `css/`, `js/` | How the page looks and works | Usually not |
-| `embed-snippet.html` | The code pasted into Weebly to show this page there. It opens the short "compact" view (`?view=compact`); delete that from the address to embed the full guide instead | Only if the Weebly embed breaks |
+| `embed-snippet.html` | The code pasted into Weebly to show this page there. It opens the short "compact" view (`?view=compact`): "Find help near you" opens the map right there, and "See the full guide" opens the whole page in a new tab; delete that from the address to embed the full guide instead | Only if the Weebly embed breaks |
 | `CLAUDE.md` | Technical notes for Claude (the AI assistant used to build this) and developers | No |
 
 ---
