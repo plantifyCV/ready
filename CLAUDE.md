@@ -8,7 +8,7 @@ A community resource hub for the 2026–27 El Niño winter, made by Lindsey for 
 Hayward, San Leandro, San Lorenzo, Castro Valley (including unincorporated Cherryland, Ashland and Fairview) and up Crow Canyon. Broad public, many Spanish-speaking households. Also covers small farms and backyard animals in the hills.
 
 ## Hosting
-- Lives on GitHub Pages at https://plantifycv.github.io/ready/ (repo plantifyCV/ready; renamed from elnino26-27 in Dec 2026 so the address stays evergreen). `old-address-redirect/index.html` is for a tiny repo at the old name that forwards visitors; it is not part of the site. Lindsey publishes changes herself: **do not commit or push**, just edit the files.
+- Lives on GitHub Pages at https://plantifycv.github.io/ready/ (repo plantifyCV/ready; renamed from elnino26-27 in Dec 2026 so the address stays evergreen). The old address was never shared, so no redirect was set up. Planned: move to ready.plantify.org (CNAME at Namecheap, which hosts plantify.org DNS). Lindsey publishes changes herself: **do not commit or push**, just edit the files.
 - Embedded on Plantify's Weebly site in an iframe, because Weebly can't hold the page directly. The page posts its height and in-page scroll targets to the parent with `postMessage` (`{elnino:"height"}`, `{elnino:"scroll"}`); `embed-snippet.html` is the Weebly side and must keep `allow="geolocation"` for "Use my location". Keep all of this working.
 - `index.html` links CSS and JS with `?v=YYYYMMDDx` version tags. Bump them whenever CSS or JS changes, so visitors' browsers fetch fresh files.
 
