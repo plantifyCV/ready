@@ -530,3 +530,23 @@ dialog.lightbox::backdrop{background:#0d1a38d9}
  .jump .chip[aria-current=true]{background:var(--navy);color:#fff}
 }
 @media(max-width:700px){.jt-k{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.jump-toggle::before{content:"";flex:none;width:16px;height:12px;margin-right:4px;background:linear-gradient(currentColor 0 0) top/100% 2.5px no-repeat,linear-gradient(currentColor 0 0) center/100% 2.5px no-repeat,linear-gradient(currentColor 0 0) bottom/100% 2.5px no-repeat}}
+
+/* Language switch (top of the hero, beside Pause) and the translation note */
+.lang-toggle{position:absolute;z-index:2;top:16px;right:96px;min-height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid #fff;background:#fff;color:var(--navy);font-size:13.5px;font-weight:700;text-decoration:none}
+.lang-toggle:hover{background:var(--sun);border-color:var(--sun)}
+.hero.novideo .lang-toggle{right:16px}
+footer .tr-note{color:#fff;font-weight:600}
+
+/* Live-data safety note: big and bold so nobody mistakes the tiles for official alerts */
+.live-src{margin:14px 0 0;padding:14px 16px;border-radius:14px;background:#ffffff14;border:2px solid var(--sun);border-left-width:8px;color:#fff;font-size:15.5px;font-weight:600;line-height:1.45}
+.live-src strong{display:block;margin-bottom:4px;color:var(--sun);font-family:"Lilita One",system-ui,sans-serif;font-weight:400;font-size:21px;letter-spacing:.2px;line-height:1.2}
+/* Places: "check the official list" notes */
+.map-warn{display:block;margin-bottom:6px;color:var(--ink);font-size:16px}
+.map-official{margin:8px 0 0;font-size:14.5px}
+.map-official a{font-weight:700}
+.pop-off{display:block;margin-top:6px;padding-top:6px;border-top:1px solid #d9e2f2;color:#46546f;line-height:1.4}
+.pop-off a{font-weight:700}
+.near-off{margin:6px 0 0;font-size:13px;font-weight:600}
+
+/* Rain streaks over the hero: turned off for now (Dec 21, 2026). Delete this line to bring them back. */
+.hero-rain{display:none}

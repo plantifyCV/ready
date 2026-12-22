@@ -107,6 +107,24 @@ The "Live now" tide box already shows the highest tide in the next 30 days strai
 
 ---
 
+## Spanish (Español)
+
+The whole page has a Spanish version. Visitors switch with the **Español / English** button at the top. Phones set to Spanish open in Spanish automatically, and the page remembers each person's choice.
+
+- **Share a Spanish link:** add `?lang=es` to the address, for example `https://plantifycv.github.io/ready/?lang=es`. This is handy for flyers and QR codes. `?lang=en` forces English.
+- **Data files:** Spanish sits right beside the English, in fields that end in `_es`. When you add a link, add `name_es` and `about_es` too, and `url_es` if the site has its own Spanish page:
+
+  ```json
+  {"tag":"home","name":"Ready.gov: floods","name_es":"Ready.gov: inundaciones","about":"Before, during and after a flood.","about_es":"Antes, durante y después de una inundación.","url":"https://www.ready.gov/floods","url_es":"https://www.ready.gov/es/inundaciones"},
+  ```
+
+  The checklist uses `text_es`. The status boxes use `big_es` and `text_es`. Places use `name_es` and `note_es`. If a Spanish field is missing, the English shows instead, so nothing breaks.
+- **Page text and messages** (headings, buttons, map labels, alert names): the Spanish is in `js/i18n.js`, listed next to the exact English. If you change English wording in `index.html`, change the matching line in `js/i18n.js` too, or that bit stays in English.
+- **What stays in English:** official program and place names (AC Alert, community center names), and the Weather Service's own alert text, which it publishes in English. Alert *names* are shown in Spanish, using the Weather Service's official Spanish terms (Warning = Aviso, Watch = Vigilancia, Advisory = Advertencia).
+- **Please have a native Spanish speaker review it.** The translation was written with an AI assistant. A note at the bottom of the Spanish page says it may contain errors.
+
+---
+
 ## Editing `index.html`
 
 A few things are still written directly in the page. Open `index.html` and use your browser's find (Ctrl+F or Cmd+F) to jump to them:

@@ -5,6 +5,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const getJSON = url => fetch(url, {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error(url + " " + r.status); return r.json(); });
 const inFrame = self !== top;
+const t = I18N.t, f = I18N.f;
 
 /* ---------- Workshop recap folds open; links to #workshop open it first ---------- */
 const wsBox = $("wsBox");
@@ -29,7 +30,7 @@ if (inFrame) {
 const hero = document.querySelector(".hero"), vid = document.querySelector(".hero-video"), vt = $("vidToggle");
 if (vid) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData;
-  const setBtn = paused => { vt.textContent = paused ? "Play" : "Pause"; vt.setAttribute("aria-pressed", paused); vt.setAttribute("aria-label", (paused ? "Play" : "Pause") + " background video"); };
+  const setBtn = paused => { vt.textContent = t(paused ? "Play" : "Pause"); vt.setAttribute("aria-pressed", paused); vt.setAttribute("aria-label", t(paused ? "Play background video" : "Pause background video")); };
   if (still) { vid.removeAttribute("autoplay"); vid.pause(); setBtn(true); }
   vid.addEventListener("play", () => setBtn(false));
   vid.addEventListener("pause", () => setBtn(true));
@@ -43,7 +44,7 @@ const stBtn = $("storm");
 function storm(on) {
   document.body.classList.toggle("storm", on);
   stBtn.setAttribute("aria-pressed", on);
-  stBtn.textContent = on ? "Exit storm mode" : "Storm mode";
+  stBtn.textContent = t(on ? "Exit storm mode" : "Storm mode");
   try { localStorage.setItem("en-storm", on ? "1" : ""); } catch (e) {}
 }
 stBtn.addEventListener("click", () => { storm(!document.body.classList.contains("storm")); spy(); scrollToY(document.querySelector(".bar").offsetTop); });
@@ -52,14 +53,14 @@ try { if (localStorage.getItem("en-storm")) storm(true); } catch (e) {}
 /* ---------- Link sections ---------- */
 const box = $("sections"), chips = $("chips");
 function renderLinks(data) {
-  const T = data.tags;
+  const T = (I18N.lang === "es" && data.tags_es) || data.tags;
   box.innerHTML = data.sections.map((s, i) => `
    <section class="sec${s.links.some(x => x.urgent) ? "" : " calm"}" id="${esc(s.id)}" data-sec="${esc(s.id)}">
-    <div class="sec-head"><span class="num" aria-hidden="true">${i + 1}</span><div><h2>${esc(s.title)}</h2><p>${esc(s.about)}</p></div></div>
+    <div class="sec-head"><span class="num" aria-hidden="true">${i + 1}</span><div><h2>${esc(f(s, "title"))}</h2><p>${esc(f(s, "about"))}</p></div></div>
     <div class="grid">${s.links.map(x => `
-     <a class="card${x.urgent ? " urgent" : ""}" href="${esc(x.url)}" target="_blank" rel="noopener" data-g="${esc(x.tag)}">
-      <span class="tag">${esc(T[x.tag] || x.tag)}</span><h3>${esc(x.name)}</h3><p>${esc(x.about)}</p>
-      <small>${esc(new URL(x.url).hostname.replace(/^www\./, ""))}</small></a>`).join("")}
+     <a class="card${x.urgent ? " urgent" : ""}" href="${esc(f(x, "url"))}" target="_blank" rel="noopener" data-g="${esc(x.tag)}">
+      <span class="tag">${esc(T[x.tag] || x.tag)}</span><h3>${esc(f(x, "name"))}</h3><p>${esc(f(x, "about"))}</p>
+      <small>${esc(new URL(f(x, "url")).hostname.replace(/^www\./, ""))}</small></a>`).join("")}
     </div></section>`).join("");
   // Sandbags, roads and the map sit right after Emergency safety
   $("emergency")?.after($("local"));
@@ -94,7 +95,7 @@ function spy() {
     if (t && !a.hidden && t.getBoundingClientRect().top - barH() - 40 <= 0) cur = a;
   });
   jumps.forEach(a => a === cur ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
-  $("jumpCur").textContent = cur ? cur.textContent : "a section";
+  $("jumpCur").textContent = cur ? cur.textContent : t("a section");
 }
 if (!inFrame) addEventListener("scroll", () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(spy); } }, {passive: true});
 
@@ -113,14 +114,14 @@ function loadChecks() {
 }
 function renderChecklist(items) {
   const saved = loadChecks();
-  ck.innerHTML = items.map((c, i) => { const id = typeof c === "string" ? "item" + i : c.id, text = typeof c === "string" ? c : c.text;
+  ck.innerHTML = items.map((c, i) => { const id = typeof c === "string" ? "item" + i : c.id, text = typeof c === "string" ? c : f(c, "text");
     return `<label class="chk"><input type="checkbox" id="chk-${esc(id)}" data-id="${esc(id)}"${saved[id] ? " checked" : ""}><span>${esc(text)}</span></label>`; }).join("");
   prog();
 }
 function prog() {
   const all = ck.querySelectorAll("input"), d = [...all].filter(x => x.checked).length;
   $("pbar").style.width = (all.length ? d / all.length * 100 : 0) + "%";
-  $("pcount").textContent = `${d} of ${all.length} done`;
+  $("pcount").textContent = t("{d} of {n} done", {d, n: all.length});
   const o = {}; all.forEach(x => { if (x.checked) o[x.dataset.id] = 1; });
   try { localStorage.setItem("en-checks2", JSON.stringify(o)); } catch (e) {}
 }
@@ -138,7 +139,7 @@ document.querySelectorAll("[data-lightbox]").forEach(btn => btn.addEventListener
 }));
 document.querySelectorAll("dialog.lightbox").forEach(dlg => {
   const view = dlg.querySelector(".lb-view"), imgs = [...view.querySelectorAll("img")], tabs = [...dlg.querySelectorAll("[data-page]")], zoom = dlg.querySelector(".lb-zoom");
-  const setZoom = on => { dlg.classList.toggle("zoomed", on); zoom.setAttribute("aria-pressed", on); zoom.textContent = on ? "Fit to screen" : "Zoom in"; };
+  const setZoom = on => { dlg.classList.toggle("zoomed", on); zoom.setAttribute("aria-pressed", on); zoom.textContent = t(on ? "Fit to screen" : "Zoom in"); };
   const show = i => { imgs.forEach((im, k) => im.hidden = k !== i); tabs.forEach((t, k) => t.setAttribute("aria-selected", k === i)); setZoom(false); view.scrollTo(0, 0); };
   tabs.forEach((t, i) => t.onclick = () => show(i));
   zoom.onclick = () => setZoom(!dlg.classList.contains("zoomed"));
@@ -165,22 +166,22 @@ function applyDated(d) {
   // Hero wording
   const inSeason = onOrBefore(d.season?.until), words = inSeason ? d.season?.during : d.season?.after;
   if (words) {
-    const t = document.querySelector("#heroTitle .ht-main"), l = $("heroLede");
-    if (t && words.title) t.textContent = words.title.replace(/ (\S+)$/, "\u00a0$1");
-    if (l && words.lede) l.textContent = words.lede;
-    if (words.pageTitle) document.title = words.pageTitle;
+    const ht = document.querySelector("#heroTitle .ht-main"), l = $("heroLede");
+    if (ht && words.title) ht.textContent = f(words, "title").replace(/ (\S+)$/, "\u00a0$1");
+    if (l && words.lede) l.textContent = f(words, "lede");
+    if (words.pageTitle) document.title = f(words, "pageTitle");
   }
   // Workshop recap
   if (!onOrBefore(d.workshop_until)) {
     $("workshop")?.remove();
-    const c2 = $("heroCta2"); if (c2) { c2.textContent = "Find help near you"; c2.setAttribute("href", "#charging"); }
+    const c2 = $("heroCta2"); if (c2) { c2.textContent = t("Find help near you"); c2.setAttribute("href", "#charging"); }
   }
   // Status strip
   const items = (d.status?.items || []).filter(x => onOrAfter(x.from) && onOrBefore(x.until));
   const sec = $("status"), grid = $("statusGrid");
   if (!sec || !grid) return;
   if (!items.length) { sec.hidden = true; return; }
-  grid.innerHTML = items.map(x => `<div><b>${esc(x.big)}</b><span>${esc(x.text)}</span></div>`).join("") + (d.status.asof ? `<p class="asof">${esc(d.status.asof)}</p>` : "");
+  grid.innerHTML = items.map(x => `<div><b>${esc(f(x, "big"))}</b><span>${esc(f(x, "text"))}</span></div>`).join("") + (d.status.asof ? `<p class="asof">${esc(f(d.status, "asof"))}</p>` : "");
   sec.hidden = false;
 }
 getJSON("data/status.json").then(applyDated).catch(err => console.error(err));
@@ -188,7 +189,7 @@ getJSON("data/status.json").then(applyDated).catch(err => console.error(err));
 /* ---------- Load data ---------- */
 getJSON("data/links.json").then(renderLinks).then(spy).catch(err => {
   console.error(err);
-  box.innerHTML = `<p class="loading">The resource list couldn't load. Try refreshing the page. If you're opening this file directly from your computer, run a small local web server instead.</p>`;
+  box.innerHTML = `<p class="loading">${t("The resource list couldn't load. Try refreshing the page. If you're opening this file directly from your computer, run a small local web server instead.")}</p>`;
 });
 getJSON("data/checklist.json").then(d => renderChecklist(d.items)).catch(err => console.error(err));
 getJSON("data/partners.json").then(d => {

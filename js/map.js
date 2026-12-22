@@ -37,13 +37,14 @@ const LY = [
   {k: "outages", n: "Power outages", on: 0},
   {k: "flood", n: "Flood zones", on: 0}
 ];
+const t = I18N.t, f = I18N.f;
 const st = {}; LY.forEach(l => st[l.k] = !!l.on);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const $ = id => document.getElementById(id);
 const lay = $("layers"), plist = $("plist"), msg = $("mapmsg"), alertsEl = $("alerts");
 
 let P = [];   // places, from data/places.json
-const kinds = p => [p.charging && "Charging", p.shelter && "Shelter", p.sandbags && "Sandbags"].filter(Boolean).join(" · ");
+const kinds = p => [p.charging && t("Charging"), p.shelter && t("Shelter"), p.sandbags && t("Sandbags")].filter(Boolean).join(" · ");
 const vis = p => (p.charging && st.c) || (p.shelter && st.s) || (p.sandbags && st.b);
 const hasPin = p => typeof p.lat === "number" && typeof p.lng === "number";
 /* Which icon a place gets, given the layers that are on (a center that's both shows as a shelter with a bolt) */
@@ -57,13 +58,17 @@ function look(p) {
 const pinHTML = (k, combo) => `<div class="pin${combo ? " combo" : ""}" style="--c:${COL[k]}">${glyph(k)}${combo ? `<span class="pin-bolt">${glyph("c")}</span>` : ""}</div>`;
 const pinIcon = (k, combo) => L.divIcon({className: "pin-wrap", html: pinHTML(k, combo), iconSize: [32, 32], iconAnchor: [16, 40], popupAnchor: [0, -36]});
 
-lay.innerHTML = LY.map(l => `<button class="lyr" data-k="${l.k}" aria-pressed="${!!l.on}">${badge(l.k)}${l.n}</button>`).join("");
+lay.innerHTML = LY.map(l => `<button class="lyr" data-k="${l.k}" aria-pressed="${!!l.on}">${badge(l.k)}${t(l.n)}</button>`).join("");
+/* Official pages that say which sites are open: shown with every place so people check before they go */
+const OFFICIAL = {charging: "https://haywardrec.org/2068/Find-a-Charging-Center-During-Rolling-Bl", shelter: "https://haywardrec.org/2109/EmergencyDisaster-Shelters"};
+const officialLinks = p => [p.charging && [OFFICIAL.charging, t("Official charging list")], p.shelter && [OFFICIAL.shelter, t("Official shelter list")], p.sandbags && p.source && [p.source, t("Official sandbag info")]]
+  .filter(Boolean).map(([u, l]) => `<a href="${u}" target="_blank" rel="noopener">${l}</a>`).join(" · ");
 const dirURL = a => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(a);
-const popHTML = p => `<div class="pop"><b>${esc(p.name)}</b><span class="pop-k">${kinds(p)}</span>${esc(p.address)}${p.note ? `<br><small>${esc(p.note)}</small>` : ""}<a class="pop-go" href="${dirURL(p.address)}" target="_blank" rel="noopener">Directions</a></div>`;
+const popHTML = p => `<div class="pop"><b>${esc(f(p, "name"))}</b><span class="pop-k">${kinds(p)}</span>${esc(p.address)}${p.note ? `<br><small>${esc(f(p, "note"))}</small>` : ""}<small class="pop-off">${t("Not always open. Check before you go:")} ${officialLinks(p)}</small><a class="pop-go" href="${dirURL(p.address)}" target="_blank" rel="noopener">${t("Directions")}</a></div>`;
 function drawList() {
-  const n = P.length, c = document.getElementById("plistCount"); if (c) c.textContent = n + (n === 1 ? " place" : " places");
+  const n = P.length, c = document.getElementById("plistCount"); if (c) c.textContent = n === 1 ? t("1 place") : t("{n} places", {n});
   plist.innerHTML = P.map((p, i) => { const lk = p.charging && p.shelter ? {k: "s", combo: true} : {k: p.shelter ? "s" : p.charging ? "c" : "b"};
-    return `<button class="pl-i" data-i="${i}">${badge(lk.k, lk.combo ? "combo" : "")}<div><b>${esc(p.name)}</b><span>${esc(p.address.replace(/, CA \d+$/, ""))} · ${kinds(p)}${hasPin(p) ? "" : " · Find in maps"}</span></div></button>`; }).join("");
+    return `<button class="pl-i" data-i="${i}">${badge(lk.k, lk.combo ? "combo" : "")}<div><b>${esc(f(p, "name"))}</b><span>${esc(p.address.replace(/, CA \d+$/, ""))} · ${kinds(p)}${hasPin(p) ? "" : " · " + t("Find in maps")}</span></div></button>`; }).join("");
 }
 
 let map = null, marks = [], radar, radarKey, flood, floodKey, showFloodKey = () => {}, alertLayer, closureLayer, outageLayer, youMark = null;
@@ -91,13 +96,13 @@ function apply() {
 }
 
 /* ---------- Live layers. Data comes from js/live.js (ElNinoLive) ---------- */
-const when = t => new Date(t).toLocaleString([], {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"});
+const when = t => new Date(t).toLocaleString(I18N.locale, {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"});
 
 /* Weather alerts: list under the map, shapes on the map.
    Tap an alert to show only its area on the map, zoom to it, and read the Weather Service's full text. */
 let lastAlerts = [], selAlert = null;
 const zoneCache = new Map();
-const tShort = t => new Date(t).toLocaleString([], {weekday: "short", hour: "numeric", minute: "2-digit"});
+const tShort = t => new Date(t).toLocaleString(I18N.locale, {weekday: "short", hour: "numeric", minute: "2-digit"});
 const paras = s => esc(s || "").split(/\n\s*\n/).map(p => `<p>${p.replace(/\n/g, " ")}</p>`).join("");
 function groupAlerts() {
   const by = new Map();
@@ -109,25 +114,25 @@ function groupAlerts() {
 function alertDetail(g) {
   return `<div class="al-detail" id="alDetail">${g.feats.map(f => { const p = f.properties; return `
     <div class="al-one"><b>${esc(p.headline || p.event)}</b>
-     ${p.areaDesc ? `<p class="al-area"><span>Where:</span> ${esc(p.areaDesc)}</p>` : ""}
+     ${p.areaDesc ? `<p class="al-area"><span>${t("Where:")}</span> ${esc(p.areaDesc)}</p>` : ""}
      ${paras(p.description)}
-     ${p.instruction ? `<div class="al-do"><span>What to do</span>${paras(p.instruction)}</div>` : ""}
+     ${p.instruction ? `<div class="al-do"><span>${t("What to do")}</span>${paras(p.instruction)}</div>` : ""}
     </div>`; }).join("")}
-    <p class="al-src">Official text from the National Weather Service, ${esc(g.feats[0].properties.senderName || "San Francisco Bay Area")}. <a href="https://www.weather.gov/mtr/" target="_blank" rel="noopener">weather.gov/mtr</a></p>
+    <p class="al-src">${esc(t("Official text from the National Weather Service, {s}.", {s: g.feats[0].properties.senderName || "San Francisco Bay Area"}))} <a href="https://www.weather.gov/mtr/" target="_blank" rel="noopener">weather.gov/mtr</a></p>
    </div>`;
 }
 function showAlerts(list, err, fit = false) {
-  if (err) { alertsEl.innerHTML = `<div class="al ok">Live weather alerts couldn't load just now. Check <a href="https://www.weather.gov/mtr/" target="_blank" rel="noopener">weather.gov/mtr</a>.</div>`; return; }
+  if (err) { alertsEl.innerHTML = `<div class="al ok">${t("Live weather alerts couldn't load just now. Check")} <a href="https://www.weather.gov/mtr/" target="_blank" rel="noopener">weather.gov/mtr</a>.</div>`; return; }
   if (list) lastAlerts = list;
   const groups = groupAlerts();
   if (selAlert && !groups.some(g => g.event === selAlert)) selAlert = null;
   alertsEl.innerHTML = groups.length
-    ? `<p class="al-hint">Tap an alert to see where it applies and what it says.</p>` + groups.map(g => {
+    ? `<p class="al-hint">${t("Tap an alert to see where it applies and what it says.")}</p>` + groups.map(g => {
         const on = g.event === selAlert;
-        return `<button type="button" class="al${on ? " on" : ""}" data-ev="${esc(g.event)}" aria-expanded="${on}">${badge("alerts")}<b>${esc(g.event)}</b>${g.end ? `<small>until ${esc(tShort(g.end))}</small>` : ""}<span class="al-chev" aria-hidden="true">${on ? "Hide" : "Details"}</span></button>${on ? alertDetail(g) : ""}`;
+        return `<button type="button" class="al${on ? " on" : ""}" data-ev="${esc(g.event)}" aria-expanded="${on}">${badge("alerts")}<b>${esc(t(g.event))}</b>${g.end ? `<small>${esc(t("until {t}", {t: tShort(g.end)}))}</small>` : ""}<span class="al-chev" aria-hidden="true">${t(on ? "Hide" : "Details")}</span></button>${on ? alertDetail(g) : ""}`;
       }).join("")
-      + `<p class="al-more">Weather alerts for the Eden Area from the <a href="https://www.weather.gov/mtr/" target="_blank" rel="noopener">National Weather Service</a>.</p>`
-    : `<div class="al ok">No active weather alerts for the Eden Area right now. Checked ${new Date().toLocaleTimeString([], {hour: "numeric", minute: "2-digit"})}.</div>`;
+      + `<p class="al-more">${t("Weather alerts for the Eden Area from the")} <a href="https://www.weather.gov/mtr/" target="_blank" rel="noopener">${t("National Weather Service")}</a>.</p>`
+    : `<div class="al ok">${t("No active weather alerts for the Eden Area right now. Checked {t}.", {t: new Date().toLocaleTimeString(I18N.locale, {hour: "numeric", minute: "2-digit"})})}</div>`;
   drawAlertShapes(fit);
 }
 alertsEl.addEventListener("click", e => {
@@ -164,7 +169,7 @@ ElNinoLive.on("alerts", showAlerts);
 
 /* County road closures and detours */
 let lastClosures = null;
-const closurePop = (p, kind) => `<div class="pop"><b>${esc(p.street || kind)}</b><span class="pop-k" style="color:#c3342a">${kind}${p.reason ? " · " + esc(p.reason) : ""}${p.laneimpact ? " · " + esc(p.laneimpact) : ""}</span>${p.description ? esc(p.description) : ""}${p.endtime ? `<br><small>Until ${esc(when(p.endtime))}</small>` : ""}<small class="pop-src">Source: Alameda County Public Works</small></div>`;
+const closurePop = (p, kindEn) => { const kind = t(kindEn); return `<div class="pop"><b>${esc(p.street || kind)}</b><span class="pop-k" style="color:#c3342a">${kind}${p.reason ? " · " + esc(p.reason) : ""}${p.laneimpact ? " · " + esc(p.laneimpact) : ""}</span>${p.description ? esc(p.description) : ""}${p.endtime ? `<br><small>${esc(t("Until {t}", {t: when(p.endtime)}))}</small>` : ""}<small class="pop-src">${t("Source: Alameda County Public Works")}</small></div>`; };
 function drawClosures() {
   if (!closureLayer || !lastClosures) return;
   closureLayer.clearLayers();
@@ -173,7 +178,7 @@ function drawClosures() {
   // A "no entry" marker on each closure, since short closures are hard to see as lines
   lastClosures.closures.forEach(f => {
     const c = L.geoJSON(f).getBounds().getCenter();
-    L.marker(c, {icon: L.divIcon({className: "pin-wrap", html: `<span class="ico-badge ico-lg" style="--c:${COL.closures}">${glyph("closures")}</span>`, iconSize: [26, 26]}), title: "Road closed: " + (f.properties.street || "")})
+    L.marker(c, {icon: L.divIcon({className: "pin-wrap", html: `<span class="ico-badge ico-lg" style="--c:${COL.closures}">${glyph("closures")}</span>`, iconSize: [26, 26]}), title: t("Road closed: {s}", {s: f.properties.street || ""})})
       .bindPopup(closurePop(f.properties, "Closed")).addTo(closureLayer);
   });
 }
@@ -182,14 +187,14 @@ ElNinoLive.on("closures", (c, err) => { if (!err) { lastClosures = c; drawClosur
 /* PG&E outages: PG&E's shaded outage area plus a dark badge (bigger for more customers).
    Outages under ElNinoLive.MAP_MIN_CUSTOMERS customers aren't drawn (they're still counted in "Live now"). */
 let lastOutages = null, lastAreas = [];
-const outagePop = p => `<div class="pop"><b>Power outage</b><span class="pop-k">${(+p.EST_CUSTOMERS || 0).toLocaleString()} customers affected</span>${p.OUTAGE_CAUSE ? "Cause: " + esc(p.OUTAGE_CAUSE.toLowerCase()) + "<br>" : ""}${p.CREW_CURRENT_STATUS ? esc(p.CREW_CURRENT_STATUS) : ""}${p.CURRENT_ETOR ? `<br><small>Estimated back on: ${esc(when(p.CURRENT_ETOR))}</small>` : ""}<small class="pop-src">Source: PG&amp;E outage map</small></div>`;
+const outagePop = p => `<div class="pop"><b>${t("Power outage")}</b><span class="pop-k">${t("{n} customers affected", {n: (+p.EST_CUSTOMERS || 0).toLocaleString(I18N.locale)})}</span>${p.OUTAGE_CAUSE ? esc(t("Cause: {s}", {s: p.OUTAGE_CAUSE.toLowerCase()})) + "<br>" : ""}${p.CREW_CURRENT_STATUS ? esc(p.CREW_CURRENT_STATUS) : ""}${p.CURRENT_ETOR ? `<br><small>${esc(t("Estimated back on: {t}", {t: when(p.CURRENT_ETOR)}))}</small>` : ""}<small class="pop-src">${esc(t("Source: PG&E outage map"))}</small></div>`;
 function drawOutages() {
   if (!outageLayer || !lastOutages) return;
   outageLayer.clearLayers();
   L.geoJSON(lastAreas, {pane: "alertPane", style: {color: "#1f1f1f", weight: 1.5, dashArray: "3 3", fillColor: "#2b2b2b", fillOpacity: .28}, onEachFeature: (f, l) => l.bindPopup(outagePop(f.properties))}).addTo(outageLayer);
   L.geoJSON(lastOutages.filter(f => (+f.properties.EST_CUSTOMERS || 0) >= ElNinoLive.MAP_MIN_CUSTOMERS), {
     pointToLayer: (f, ll) => { const n = +f.properties.EST_CUSTOMERS || 1, s = Math.round(Math.min(40, 20 + Math.sqrt(n) * 1.3));
-      return L.marker(ll, {icon: L.divIcon({className: "pin-wrap", html: `<span class="ico-badge outage" style="--c:${COL.outages};width:${s}px;height:${s}px">${glyph("outages")}</span>`, iconSize: [s, s]}), title: n + " customers without power"}); },
+      return L.marker(ll, {icon: L.divIcon({className: "pin-wrap", html: `<span class="ico-badge outage" style="--c:${COL.outages};width:${s}px;height:${s}px">${glyph("outages")}</span>`, iconSize: [s, s]}), title: t("{n} customers without power", {n})}); },
     onEachFeature: (f, l) => l.bindPopup(outagePop(f.properties))
   }).addTo(outageLayer);
 }
@@ -200,7 +205,7 @@ ElNinoLive.on("outageAreas", (a, err) => { if (!err) { lastAreas = a; drawOutage
 function showYou(lat, lng, label, fitTo = []) {
   if (!map) return;
   youMark?.remove();
-  youMark = L.marker([lat, lng], {icon: L.divIcon({className: "pin-wrap", html: `<div class="pin you" style="--c:${COL.you}">${glyph("you")}</div>`, iconSize: [36, 36], iconAnchor: [18, 44], popupAnchor: [0, -40]}), zIndexOffset: 1000, title: "You"})
+  youMark = L.marker([lat, lng], {icon: L.divIcon({className: "pin-wrap", html: `<div class="pin you" style="--c:${COL.you}">${glyph("you")}</div>`, iconSize: [36, 36], iconAnchor: [18, 44], popupAnchor: [0, -40]}), zIndexOffset: 1000, title: t("You")})
     .bindPopup(`<div class="pop"><b>${esc(label)}</b></div>`).addTo(map);
   const b = L.latLngBounds([[lat, lng], ...fitTo]);
   map.flyToBounds(b.pad(0.25), {maxZoom: 15, duration: .8});
@@ -210,7 +215,7 @@ function clearYou() { youMark?.remove(); youMark = null; map?.flyTo(HOME.center,
 function initMap() {
   const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(css);
   const js = document.createElement("script"); js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
-  js.onerror = () => { msg.textContent = "The map couldn't load. The list beside it still works."; readyResolve(null); };
+  js.onerror = () => { msg.textContent = t("The map couldn't load. The list beside it still works."); readyResolve(null); };
   js.onload = () => {
     msg.remove();
     const touch = matchMedia("(pointer:coarse)").matches;
@@ -218,7 +223,7 @@ function initMap() {
     L.control.zoom({position: "topright"}).addTo(map);
     // "Whole area" button to get back after zooming in
     const home = L.control({position: "topright"});
-    home.onAdd = () => { const b = L.DomUtil.create("button", "map-home"); b.type = "button"; b.title = "Show the whole area"; b.setAttribute("aria-label", "Show the whole area");
+    home.onAdd = () => { const b = L.DomUtil.create("button", "map-home"); b.type = "button"; b.title = t("Show the whole area"); b.setAttribute("aria-label", t("Show the whole area"));
       b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       L.DomEvent.on(b, "click", e => { L.DomEvent.stop(e); map.flyTo(HOME.center, HOME.zoom); }); return b; };
     home.addTo(map);
@@ -241,34 +246,34 @@ floodKey = L.control({position: "bottomleft"});
 floodKey.onAdd = () => { const d = L.DomUtil.create("div", "flood-key"); L.DomEvent.disableClickPropagation(d); return d; };
 const drawFloodKey = () => { const d = floodKey.getContainer(); if (!d || !st.flood) return;
   d.innerHTML = map.getZoom() < FLOOD_MIN_ZOOM
-    ? `<button type="button" class="fk-zoom">Zoom in to see flood zones</button>`
-    : `<b><i class="fk-swatch"></i>High risk: 1% or more chance of flooding a year</b><b><i class="fk-swatch fk-mod"></i>Moderate risk: 0.2% chance a year</b><small>FEMA flood zones. Labels show the zone (AE, VE = coastal waves) and flood elevation.</small>`;
+    ? `<button type="button" class="fk-zoom">${t("Zoom in to see flood zones")}</button>`
+    : `<b><i class="fk-swatch"></i>${t("High risk: 1% or more chance of flooding a year")}</b><b><i class="fk-swatch fk-mod"></i>${t("Moderate risk: 0.2% chance a year")}</b><small>${t("FEMA flood zones. Labels show the zone (AE, VE = coastal waves) and flood elevation.")}</small>`;
   d.querySelector(".fk-zoom")?.addEventListener("click", () => map.setZoom(FLOOD_MIN_ZOOM)); };
 map.on("zoomend", drawFloodKey);
 showFloodKey = on => { if (on) { floodKey.addTo(map); drawFloodKey(); } else floodKey.remove(); };
     // Live radar straight from NOAA / National Weather Service (MRMS base reflectivity, updated every few minutes)
     radar = L.tileLayer.wms(RADAR_WMS, {layers: "1", format: "image/png", transparent: true, opacity: .7, attribution: "Radar: NOAA/NWS"});
     radarKey = L.control({position: "bottomleft"});
-    radarKey.onAdd = () => { const d = L.DomUtil.create("div", "radar-key"); d.innerHTML = `<b>Rain on radar</b><span class="rk-bar"></span><span class="rk-lbl"><i>Light</i><i>Heavy</i></span><small id="radarTime"></small>`; return d; };
+    radarKey.onAdd = () => { const d = L.DomUtil.create("div", "radar-key"); d.innerHTML = `<b>${t("Rain on radar")}</b><span class="rk-bar"></span><span class="rk-lbl"><i>${t("Light")}</i><i>${t("Heavy")}</i></span><small id="radarTime"></small>`; return d; };
     // Weather alert shapes sit in their own pane under the pins and closures, lightly tinted
     map.createPane("alertPane").style.zIndex = 350;
-    alertLayer = L.geoJSON(null, {pane: "alertPane", style: {color: "#c3342a", weight: 2, dashArray: "4 4", fillOpacity: .05}, onEachFeature: (f, l) => l.bindPopup(`<div class="pop"><b>${esc(f.properties.event || "Weather alert")}</b><small class="pop-src">Source: National Weather Service</small></div>`)});
-    marks = P.map(p => hasPin(p) ? L.marker([p.lat, p.lng], {title: p.name, icon: pinIcon("c")}).bindPopup(popHTML(p)) : null);
+    alertLayer = L.geoJSON(null, {pane: "alertPane", style: {color: "#c3342a", weight: 2, dashArray: "4 4", fillOpacity: .05}, onEachFeature: (f, l) => l.bindPopup(`<div class="pop"><b>${esc(f.properties.event ? f.properties.event.split(", ").map(e => t(e)).join(", ") : t("Weather alert"))}</b><small class="pop-src">${t("Source: National Weather Service")}</small></div>`)});
+    marks = P.map(p => hasPin(p) ? L.marker([p.lat, p.lng], {title: f(p, "name"), icon: pinIcon("c")}).bindPopup(popHTML(p)) : null);
     closureLayer = L.layerGroup(); outageLayer = L.layerGroup();
     apply(); drawAlertShapes(); drawClosures(); drawOutages();
-    const stampRadar = () => { const t = document.getElementById("radarTime"); if (t) t.textContent = "Updated " + new Date().toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}) + ". No color = no rain."; };
+    const stampRadar = () => { const rt = document.getElementById("radarTime"); if (rt) rt.textContent = t("Updated {t}. No color = no rain.", {t: new Date().toLocaleTimeString(I18N.locale, {hour: "numeric", minute: "2-digit"})}); };
     radar.on("load", stampRadar);
     setInterval(() => radar.setParams({t: Date.now()}), 5 * 60 * 1000);
     map.on("click focus", () => { map.scrollWheelZoom.enable(); map.dragging.enable(); });
     map.getContainer().addEventListener("mouseleave", () => map.scrollWheelZoom.disable());
-    if (touch) { const h = L.control({position: "bottomleft"}); h.onAdd = () => { const d = L.DomUtil.create("div", "maphint"); d.textContent = "Tap the map to move it"; return d; }; h.addTo(map); map.once("click", () => h.remove()); }
+    if (touch) { const h = L.control({position: "bottomleft"}); h.onAdd = () => { const d = L.DomUtil.create("div", "maphint"); d.textContent = t("Tap the map to move it"); return d; }; h.addTo(map); map.once("click", () => h.remove()); }
     readyResolve(map);
   };
   document.body.appendChild(js);
 }
 
 fetch("data/places.json", {cache: "no-cache"}).then(r => r.json()).then(d => { P = d.places; drawList(); initMap(); })
-  .catch(err => { console.error(err); msg.textContent = "The map couldn't load. Try refreshing the page."; readyResolve(null); });
+  .catch(err => { console.error(err); msg.textContent = t("The map couldn't load. Try refreshing the page."); readyResolve(null); });
 
-return {ready, places: () => P, hasPin, flyToPlace, showYou, clearYou, badge, glyph, COL, dirURL};
+return {ready, places: () => P, hasPin, officialLinks, OFFICIAL, flyToPlace, showYou, clearYou, badge, glyph, COL, dirURL};
 })();

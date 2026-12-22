@@ -26,7 +26,7 @@ Hayward, San Leandro, San Lorenzo, Castro Valley (including unincorporated Cherr
 Fun and flyer-inspired (the Nov 14 workshop flyer), while complementing plantify.org.
 - Main colors are blues #5b8cd8 (`--blue`) and #86b2f3 (`--sky`), chosen by Lindsey in place of the flyer's lavender: no purple. Also navy #1a2d5a, sunny yellow #f6d23a and flower pink. Plantify mint #52ae8c (text-safe #1d7656) and charcoal #292929 for the Plantify band. Alarm red only for urgent things.
 - Fonts: Lilita One for big headings (like the flyer); Playfair Display italic for small kicker lines and the Plantify band heading, and Raleway with lining numerals for body text (both are Plantify's site fonts).
-- Hero: background video of San Leandro Marina (aerial, golden hour) with a navy shade, light rain and a layered wave edge.
+- Hero: background video of San Leandro Marina (aerial, golden hour) with a navy shade and a layered wave edge (the rain overlay `.hero-rain` is hidden for now; delete the `display:none` line at the end of site.css to bring it back).
 - Section headers are colored bands: map blue, Emergency coral, Prep yellow, Nature mint. Each topic tag has its own color.
 - Light and dark themes. Phone-first: most people see it in the iframe on a phone.
 - **Never use vh units**: the iframe grows to fit the page, so vh would keep growing with it.
@@ -37,6 +37,7 @@ Fun and flyer-inspired (the Nov 14 workshop flyer), while complementing plantify
 - `js/live.js`: fetches the live feeds, refreshes them on timers, fills the "Live now" strip, and shares the data through `ElNinoLive.on()` / `ElNinoLive.get()`.
 - `js/map.js`: the Leaflet map (`window.ElNinoMap`).
 - `js/near.js`: the "Find help near you" address lookup.
+- `js/i18n.js` (loads first): English/Spanish. `window.I18N = {lang, t, f, locale}`. Language from `?lang=es|en`, else localStorage `en-lang`, else the browser language. `ES` maps exact English text to Spanish: static page text and attributes are swapped on load; scripts call `t("English {n}", {n})`; data files carry `*_es` fields read with `f(item, "field")`; dates use `I18N.locale`. The hero has an `#langToggle` link (a real `?lang=` link, so it's shareable). **Any new English text needs a Spanish entry** (an `ES` line or an `_es` field), or it shows in English on the Spanish page.
 - Editable content, each file with a `_readme`: `data/links.json`, `data/places.json`, `data/checklist.json`, `data/partners.json`, `data/status.json`. Sandbag and road rows are still hand-written in `index.html`.
 - Video:
   - `assets/SanLeandroBG.mp4`: 9.5 MB, for desktop.
@@ -58,6 +59,7 @@ Fun and flyer-inspired (the Nov 14 workshop flyer), while complementing plantify
   - Road closures: county closures as red lines plus a "no entry" marker; detours dashed orange.
   - Power outages (off by default): outages of 8+ customers (`ElNinoLive.MAP_MIN_CUSTOMERS`) get PG&E's shaded outage area (MapServer layer 8) plus a badge sized by customers. Smaller ones are still counted in "Live now".
   - Flood zones: FEMA National Flood Hazard Layer, layer 28 ("Flood Hazard Zones"), drawn through FEMA's REST `export` endpoint as 512px tiles. FEMA draws nothing below about zoom 14, so `FLOOD_MIN_ZOOM = 14` and a "Zoom in to see flood zones" button shows until then. Legend: blue = 1% annual chance (high risk), light orange = 0.2% (moderate). (FEMA's WMSServer endpoint was timing out in Dec 2026.)
+- Liability (Dec 21, 2026, Toku and Lindsey): places are presented as *possible* sites, never as "open now". Every place popup and near-you card links the official list (HARD charging/shelter pages via `OFFICIAL` in map.js; sandbag sites via their `source` field in places.json), and the map note says to check before going. HARD's pages can't be read live (no CORS), so the list stays hand-kept. The live-data note under "Live now" is a bold yellow callout starting "In an emergency, follow official alerts and call 911."
 - Place coordinates are hard-coded from the US Census geocoder. 951 Turner Ct (county Public Works yard) didn't geocode, so it's listed with a "Find in maps" link instead of a pin.
 - Scroll-zoom is off until the map is clicked; on touch screens, a tap enables dragging.
 - `const LY` holds the layer list. Don't name anything `L` (clashes with Leaflet).
@@ -82,7 +84,7 @@ Fun and flyer-inspired (the Nov 14 workshop flyer), while complementing plantify
 ## Open items
 - Weekes Park Community Center: HARD's charging page says "27812 Partick Ave"; its shelter page says 27182 Patrick Ave (used here). The flyer copied the typo. Confirm with HARD (510-881-6700). The flyer also misspells "Via Buena Vista".
 - A map pin for 951 Turner Ct.
-- **Spanish version** once content is final (planned: a language toggle, with strings in `lang/en.json` and `lang/es.json`).
+- Spanish version built Dec 21, 2026 (machine-assisted, see `js/i18n.js`). Needs review by a native speaker. NWS alert descriptions stay in English (official text); alert names use NWS Spanish terms.
 - Possible next steps: move the sandbag and road rows into data files, or feed `links.json` from a Google Sheet.
 - The Plantify band links `stewards.html` and `what-we-do.html` don't appear in plantify.org's menu; check they resolve.
 - Link URLs were gathered Dec 20, 2026; spot-check that they all resolve.

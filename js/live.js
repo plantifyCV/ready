@@ -78,13 +78,14 @@ function run(k) {
 Object.keys(feeds).forEach(k => { run(k); setInterval(() => run(k), feeds[k].every * 60 * 1000); });
 
 /* ---------- "Live now" strip ---------- */
+const t = I18N.t, f = I18N.f;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const time = t => new Date(t).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
-const day = t => { const d = new Date(t), now = new Date(); const tm = new Date(now); tm.setDate(now.getDate() + 1);
-  return d.toDateString() === now.toDateString() ? "today" : d.toDateString() === tm.toDateString() ? "tomorrow" : d.toLocaleDateString([], {weekday: "short"}); };
+const time = t => new Date(t).toLocaleTimeString(I18N.locale, {hour: "numeric", minute: "2-digit"});
+const day = ts => { const d = new Date(ts), now = new Date(); const tm = new Date(now); tm.setDate(now.getDate() + 1);
+  return d.toDateString() === now.toDateString() ? t("today") : d.toDateString() === tm.toDateString() ? t("tomorrow") : d.toLocaleDateString(I18N.locale, {weekday: "short"}); };
 const strip = document.getElementById("live");
 function tile(k, html) { const el = strip?.querySelector(`[data-live="${k}"]`); if (el) { el.querySelector(".lv-body").innerHTML = html; el.classList.remove("is-loading"); } }
-function fail(k, label, url) { tile(k, `<b class="lv-big lv-na">Unavailable</b><span>Couldn't reach ${esc(label)}. <a href="${url}" target="_blank" rel="noopener">Check it here</a>.</span>`); }
+function fail(k, label, url) { tile(k, `<b class="lv-big lv-na">${t("Unavailable")}</b><span>${esc(t("Couldn't reach {s}.", {s: t(label)}))} <a href="${url}" target="_blank" rel="noopener">${t("Check it here")}</a>.</span>`); }
 
 if (strip) {
   on("alerts", (list, err) => {
@@ -93,8 +94,8 @@ if (strip) {
     el.classList.toggle("lv-hot", list.length > 0);
     const names = [...new Set(list.map(f => f.properties.event))];
     tile("alerts", list.length
-      ? `<b class="lv-big">${list.length} active</b><span>${names.slice(0, 3).map(esc).join(", ")}${names.length > 3 ? "…" : ""}</span>`
-      : `<b class="lv-big">None now</b><span>No weather warnings or advisories for the Eden Area.</span>`);
+      ? `<b class="lv-big">${list.length === 1 ? t("1 active") : t("{n} active", {n: list.length})}</b><span>${names.slice(0, 3).map(n => esc(t(n))).join(", ")}${names.length > 3 ? "…" : ""}</span>`
+      : `<b class="lv-big">${t("None now")}</b><span>${t("No weather warnings or advisories for the Eden Area.")}</span>`);
   });
   on("creek", (c, err) => {
     if (err) return fail("creek", "the USGS gauge", `https://waterdata.usgs.gov/monitoring-location/${USGS_SITE}/`);
@@ -102,28 +103,28 @@ if (strip) {
     let trend = "";
     if (h && h.prev != null) { const d = h.v - h.prev; trend = d > 0.05 ? "rising" : d < -0.05 ? "falling" : "steady"; }
     strip.querySelector('[data-live="creek"]').classList.toggle("lv-warm", trend === "rising");
-    tile("creek", `<b class="lv-big">${h ? h.v.toFixed(2) + " ft" : f.v + " cfs"}${trend ? ` <em class="lv-trend lv-${trend}">${trend === "rising" ? "▲" : trend === "falling" ? "▼" : "●"} ${trend}</em>` : ""}</b>
-      <span>${h && f ? `Flowing ${f.v.toLocaleString()} cubic ft/sec. ` : ""}Reading at ${time((h || f).t)}.</span>`);
+    tile("creek", `<b class="lv-big">${h ? t("{h} ft", {h: h.v.toFixed(2)}) : t("{n} cfs", {n: f.v})}${trend ? ` <em class="lv-trend lv-${trend}">${trend === "rising" ? "▲" : trend === "falling" ? "▼" : "●"} ${t(trend)}</em>` : ""}</b>
+      <span>${h && f ? t("Flowing {n} cubic ft/sec.", {n: f.v.toLocaleString(I18N.locale)}) + " " : ""}${t("Reading at {t}.", {t: time((h || f).t)})}</span>`);
   });
-  on("tide", (t, err) => {
-    if (err || !t.high) return fail("tide", "NOAA tides", `https://tidesandcurrents.noaa.gov/stationhome.html?id=${TIDE_STATION}`);
-    tile("tide", `<b class="lv-big">${t.high.v.toFixed(1)} ft at ${time(t.high.t)}</b><span>Next high tide, ${day(t.high.t)}${t.low ? `. Low ${t.low.v.toFixed(1)} ft at ${time(t.low.t)} ${day(t.low.t)}` : ""}.${t.peak ? ` Highest in the next 30 days: ${t.peak.v.toFixed(1)} ft, ${t.peak.t.toLocaleDateString([], {weekday: "short", month: "short", day: "numeric"})}.` : ""}</span>`);
+  on("tide", (td, err) => { const tr = t;
+    if (err || !td.high) return fail("tide", "NOAA tides", `https://tidesandcurrents.noaa.gov/stationhome.html?id=${TIDE_STATION}`);
+    tile("tide", `<b class="lv-big">${tr("{h} ft at {t}", {h: td.high.v.toFixed(1), t: time(td.high.t)})}</b><span>${tr("Next high tide, {d}", {d: day(td.high.t)})}${td.low ? ". " + tr("Low {h} ft at {t} {d}", {h: td.low.v.toFixed(1), t: time(td.low.t), d: day(td.low.t)}) : ""}.${td.peak ? " " + tr("Highest in the next 30 days: {h} ft, {d}.", {h: td.peak.v.toFixed(1), d: td.peak.t.toLocaleDateString(I18N.locale, {weekday: "short", month: "short", day: "numeric"})}) : ""}</span>`);
   });
   on("closures", (c, err) => {
     if (err) return fail("closures", "the county closures map", "https://gap.acgov.org/oes_road_closures_conditions/");
     const n = c.closures.length, streets = [...new Set(c.closures.map(f => f.properties.street).filter(Boolean))];
     strip.querySelector('[data-live="closures"]').classList.toggle("lv-warm", n > 0);
-    tile("closures", n ? `<b class="lv-big">${n} closed</b><span>${streets.slice(0, 3).map(esc).join(", ")}${streets.length > 3 ? "…" : ""}${c.detours.length ? `. ${c.detours.length} detour${c.detours.length > 1 ? "s" : ""}` : ""}.</span>`
-      : `<b class="lv-big">None listed</b><span>No active closures on county roads right now.</span>`);
+    tile("closures", n ? `<b class="lv-big">${n === 1 ? t("1 closed") : t("{n} closed", {n})}</b><span>${streets.slice(0, 3).map(esc).join(", ")}${streets.length > 3 ? "…" : ""}${c.detours.length ? ". " + (c.detours.length === 1 ? t("1 detour") : t("{n} detours", {n: c.detours.length})) : ""}.</span>`
+      : `<b class="lv-big">${t("None listed")}</b><span>${t("No active closures on county roads right now.")}</span>`);
   });
   on("outages", (list, err) => {
     if (err) return fail("outages", "PG&E's outage map", "https://pgealerts.alerts.pge.com/outage-tools/outage-map/");
     const people = list.reduce((s, f) => s + (+f.properties.EST_CUSTOMERS || 0), 0);
     strip.querySelector('[data-live="outages"]').classList.toggle("lv-warm", people >= 500);
-    tile("outages", list.length ? `<b class="lv-big">${people.toLocaleString()} out</b><span>Homes and businesses without power, across ${list.length} outage${list.length > 1 ? "s" : ""}.</span>`
-      : `<b class="lv-big">None</b><span>No PG&amp;E outages reported in the area.</span>`);
+    tile("outages", list.length ? `<b class="lv-big">${t("{n} out", {n: people.toLocaleString(I18N.locale)})}</b><span>${list.length === 1 ? t("Homes and businesses without power, across 1 outage.") : t("Homes and businesses without power, across {n} outages.", {n: list.length})}</span>`
+      : `<b class="lv-big">${t("None")}</b><span>${esc(t("No PG&E outages reported in the area."))}</span>`);
   });
-  on("_any", () => { const s = document.getElementById("liveTime"); if (s) s.textContent = "Updated " + time(Date.now()); });
+  on("_any", () => { const s = document.getElementById("liveTime"); if (s) s.textContent = t("Updated {t}", {t: time(Date.now())}); });
 }
 
 return {on, get: k => data[k], AREA, MAP_MIN_CUSTOMERS};
