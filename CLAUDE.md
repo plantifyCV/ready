@@ -46,7 +46,7 @@ Fun and flyer-inspired (the Nov 14 workshop flyer), while complementing plantify
 - Data loads with `fetch`, so preview through a local web server, not by opening the file directly (see README).
 
 ## Map (Leaflet 1.9.4 from cdnjs)
-- Section order: compact "Find help near you" search bar (its progress and error messages show in the bar), map key (layer buttons), map, search results (only after a search), weather alerts, then a closed dropdown listing all 19 places. The map is full width.
+- Section order: compact "Find help near you" search bar (its progress and error messages show in the bar), search results (only after a search; a summary line with the nearest charging/shelter/sandbag distances plus Hide/Show details, See on map and Clear; folding or tapping a place collapses the cards so the map sits right under the summary), map key (layer buttons), map, weather alerts, then a closed dropdown listing all 19 places. The map is full width.
 - `.mapbox` has `isolation:isolate` so Leaflet's layers never cover the sticky search bar.
 - Basemap: Mapbox outdoors if `MAPBOX_TOKEN` (a public `pk.` token) is set, else OpenStreetMap tiles. CARTO now requires a key, so don't use it. The basemap sits in its own pane with a CSS tint (`.osm-soft`); custom zoom and "whole area" controls; styled popups.
 - Pins are teardrop icons per type: bolt = charging, house = shelter, bags = sandbags, house + yellow bolt = both. The same icons appear on the layer buttons, the place list and the alerts.
@@ -62,7 +62,7 @@ Fun and flyer-inspired (the Nov 14 workshop flyer), while complementing plantify
 - `const LY` holds the layer list. Don't name anything `L` (clashes with Leaflet).
 
 ## "Find help near you" (js/near.js)
-- The address goes only to OpenStreetMap Nominatim (Photon as a backup). The Census geocoder can't be used because it blocks browser requests (no CORS). Nominatim asks for no more than one search per second.
+- Address lookup: OpenStreetMap Nominatim first. OSM often has a street but no house numbers (e.g. Crow Canyon Rd), and then pins the end of the street, so when a house number was typed and OSM did not match it, the page asks Esri's public World Geocoder (geocode.arcgis.com findAddressCandidates, no key, CORS OK, results not stored; accepts PointAddress/StreetAddress/Subaddress with score 85+; also forgives typos). Photon is the last fallback. If nothing matched the house number, results show a warning that the pin may be off. The Census geocoder can't be used (no CORS). Nominatim asks for no more than one search per second. The privacy notes (search bar, footer) name both services; keep them accurate if this changes. Esri could someday require a key; the page then falls back to OSM with the warning.
 - Shows: nearest 2 charging centers, 2 shelters and 3 sandbag sites (straight-line distance); NWS alerts at that exact point; Cal OES MyHazards layers (flood, dam failure, sea level rise, landslide); county road closures within 2 miles; PG&E outages within 1 mile.
 - Also shows an "Emergency radio" card (same for the whole area): KCBS 740 AM (LP-1) and KQED 88.5 FM (alternate) from the Cal OES SF Bay Area EAS plan (caloes.ca.gov .../04-SF-Bay-Comp-Public.pdf, also on sf.gov/alerts); NOAA Weather Radio 162.400 / 162.425 / 162.550 MHz and SAME code 006001 from weather.gov/nwr/county_coverage?State=CA (Dec 21, 2026; marine-only 162.450 left out).
 

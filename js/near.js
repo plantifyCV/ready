@@ -22,25 +22,60 @@ function miles(a, b) {
 }
 /* Scroll to the map; inside the Weebly iframe, ask the parent page to scroll (see embed-snippet.html) */
 function toMap() {
-  const el = document.getElementById("map");
-  if (self !== top) parent.postMessage({elnino: "scroll", y: el.getBoundingClientRect().top + scrollY - 40}, "*");
-  else el.scrollIntoView({behavior: "smooth", block: "center"});
+  const el = document.getElementById("near").hidden ? document.getElementById("map") : document.getElementById("near");
+  if (self !== top) parent.postMessage({elnino: "scroll", y: el.getBoundingClientRect().top + scrollY - 20}, "*");
+  else { const bar = document.querySelector(".bar"); scrollTo({top: el.getBoundingClientRect().top + scrollY - (bar ? bar.offsetHeight : 0) - 12, behavior: "smooth"}); }
+}
+/* Fold the results down to the summary line (map shows right below), or open them again */
+function setFold(folded) {
+  const out = document.getElementById("near"), b = document.getElementById("nearFold");
+  if (!out || !b) return;
+  out.classList.toggle("folded", folded);
+  document.getElementById("nearBody").hidden = folded;
+  b.setAttribute("aria-expanded", String(!folded));
+  b.innerHTML = folded ? `Show details <span aria-hidden="true">▼</span>` : `Hide details <span aria-hidden="true">▲</span>`;
 }
 const fmtMi = d => d < 0.1 ? "right here" : d < 10 ? d.toFixed(1) + " mi" : Math.round(d) + " mi";
 
-/* ---------- Finding the address ---------- */
-async function geocode(text) {
-  const s = /\b(CA|California)\b/i.test(text) ? text : text + ", CA";
-  try {
-    const j = await getJSON("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&countrycodes=us&viewbox=-122.35,37.85,-121.80,37.55&q=" + encodeURIComponent(s), {headers: {"Accept-Language": "en"}});
-    if (j[0]) { const a = j[0].address || {};
-      const street = [a.house_number, a.road].filter(Boolean).join(" "), town = a.city || a.town || a.village || a.hamlet || a.suburb || a.county;
-      return {lat: +j[0].lat, lng: +j[0].lon, label: [street || j[0].name, town].filter(Boolean).join(", ") || j[0].display_name.split(", ").slice(0, 3).join(", ")}; }
-  } catch (e) { console.warn("Nominatim failed", e); }
+/* ---------- Finding the address ----------
+   1. OpenStreetMap Nominatim. OSM often has the street but not house numbers (common in the hills and
+      unincorporated areas), and then puts the pin at one end of the street.
+   2. So when a house number was typed but OSM didn't match it, ask Esri's public World Geocoder
+      (no key, results not stored), which also forgives small typos.
+   3. Photon (OSM data) only if both fail. If no service matched the house number, the result is
+      marked approx and the page says the pin is near the street, not the exact address. */
+const ESRI_GEOCODE = "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates";
+const AREA_BOX = "-122.35,37.85,-121.80,37.55"; // west, north, east, south
+async function nominatim(s) {
+  const j = await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&countrycodes=us&viewbox=${AREA_BOX}&q=` + encodeURIComponent(s), {headers: {"Accept-Language": "en"}});
+  if (!j[0]) return null;
+  const a = j[0].address || {};
+  const street = [a.house_number, a.road].filter(Boolean).join(" "), town = a.city || a.town || a.village || a.hamlet || a.suburb || a.county;
+  return {lat: +j[0].lat, lng: +j[0].lon, exact: !!a.house_number, label: [street || j[0].name, town].filter(Boolean).join(", ") || j[0].display_name.split(", ").slice(0, 3).join(", ")};
+}
+async function esri(s) {
+  const j = await getJSON(`${ESRI_GEOCODE}?f=json&maxLocations=1&outFields=Addr_type&countryCode=USA&searchExtent=-122.35,37.55,-121.80,37.85&SingleLine=` + encodeURIComponent(s));
+  const c = j.candidates?.[0];
+  if (!c || c.score < 85 || !/^(PointAddress|StreetAddress|Subaddress)$/.test(c.attributes?.Addr_type || "")) return null;
+  return {lat: c.location.y, lng: c.location.x, exact: true, label: c.address.replace(/, California(, \d{5})?$/, "")};
+}
+async function photon(s) {
   const j = await getJSON("https://photon.komoot.io/api/?limit=1&lat=37.67&lon=-122.08&q=" + encodeURIComponent(s));
   const f = j.features?.[0]; if (!f) return null;
   const p = f.properties;
-  return {lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], label: [p.housenumber && p.street ? p.housenumber + " " + p.street : p.name || p.street, p.city].filter(Boolean).join(", ")};
+  return {lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], exact: !!p.housenumber, label: [p.housenumber && p.street ? p.housenumber + " " + p.street : p.name || p.street, p.city].filter(Boolean).join(", ")};
+}
+async function geocode(text) {
+  const s = /\b(CA|California)\b/i.test(text) ? text : text + ", CA";
+  const wantsNumber = /^\s*\d+/.test(text);
+  let best = null;
+  try { best = await nominatim(s); } catch (e) { console.warn("Nominatim failed", e); }
+  if (wantsNumber && !best?.exact) {
+    try { const e = await esri(s); if (e) return e; } catch (e) { console.warn("Esri geocoder failed", e); }
+  }
+  if (!best) { try { best = await photon(s); } catch (e) { console.warn("Photon failed", e); } }
+  if (best) best.approx = wantsNumber && !best.exact;
+  return best;
 }
 
 /* ---------- What's at / near the spot ---------- */
@@ -83,7 +118,7 @@ const loadingCard = (cls, title) => card(cls + " is-loading", title, `<p class="
 const when = t => new Date(t).toLocaleString([], {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"});
 
 async function show(spot) {
-  const {lat, lng, label} = spot, here = [lat, lng];
+  const {lat, lng, label, approx} = spot, here = [lat, lng];
   const P = M.places().map((p, i) => ({p, i})).filter(x => M.hasPin(x.p)).map(x => ({...x, d: miles(here, [x.p.lat, x.p.lng])})).sort((a, b) => a.d - b.d);
   const charging = P.filter(x => x.p.charging).slice(0, 2), shelters = P.filter(x => x.p.shelter).slice(0, 2), bags = P.filter(x => x.p.sandbags).slice(0, 3);
   const far = miles(here, AREA_CENTER) > 12;
@@ -91,7 +126,15 @@ async function show(spot) {
   status("");
   out.hidden = false;
   out.innerHTML = `
-   <div class="near-top"><div><span class="near-k">Near</span><b class="near-where">${esc(label)}</b></div><div><button type="button" class="near-tomap" id="nearToMap">See on map</button><button type="button" class="near-clear" id="nearClear">Clear</button></div></div>
+<div class="near-top">
+ <button type="button" class="near-sum" id="nearSum" aria-controls="nearBody">
+  <span class="near-k">Near</span><b class="near-where">${esc(label)}</b>
+  <span class="near-dists">${[["c", "Charging", charging[0]], ["s", "Shelter", shelters[0]], ["b", "Sandbags", bags[0]]].filter(x => x[2]).map(([k, t, x]) => `<span class="near-dist">${M.badge(k)}${t} <b>${fmtMi(x.d)}</b></span>`).join("")}</span>
+ </button>
+ <div class="near-btns"><button type="button" class="near-fold" id="nearFold" aria-controls="nearBody" aria-expanded="true">Hide details <span aria-hidden="true">▲</span></button><button type="button" class="near-tomap" id="nearToMap">See on map</button><button type="button" class="near-clear" id="nearClear">Clear</button></div>
+</div>
+<div class="near-body" id="nearBody">
+   ${approx ? `<p class="near-far">We found the street but not that house number, so the pin may be off by a mile or more. Check the spelling, or tap <b>Use my location</b> when you're at home.</p>` : ""}
    ${far ? `<p class="near-far">This spot is outside the Hayward–Eden Area this guide covers, so the closest places below may be far away.</p>` : ""}
    <div class="near-grid">
     ${card("c-charging", "Closest charging centers", `<ul class="near-list">${placeRows(charging, "c")}</ul><p class="near-note">${CHARGING_NOTE}</p>`)}
@@ -105,10 +148,14 @@ ${card("c-radio", "Emergency radio for your area", `<ul class="near-radio">
   <li><b>KQED 88.5 FM</b><span>Backup emergency station</span></li>
   <li><b>NOAA Weather Radio</b><span>162.400, 162.425 or 162.550 MHz (use the clearest). Weather radios that ask for a county code: Alameda County is 006001.</span></li>
  </ul><p class="near-note">For when power and cell service are out: keep a battery or hand-crank radio with your go-bag. Stations from the <a href="https://www.caloes.ca.gov/wp-content/uploads/Warning-Center/Documents/04-SF-Bay-Comp-Public.pdf" target="_blank" rel="noopener">Bay Area Emergency Alert System plan</a> and <a href="https://www.weather.gov/nwr/county_coverage?State=CA" target="_blank" rel="noopener">NOAA Weather Radio coverage</a>.</p>`)}
+   </div>
    </div>`;
-  $("nearToMap").onclick = () => toMap();
-  $("nearClear").onclick = () => { out.hidden = true; out.innerHTML = ""; q.value = ""; status(""); M.clearYou(); };
-  out.querySelectorAll(".near-place").forEach(b => b.onclick = () => { M.flyToPlace(+b.dataset.i); toMap(); });
+  setFold(false);
+  $("nearFold").onclick = () => setFold(!out.classList.contains("folded"));
+  $("nearSum").onclick = () => setFold(!out.classList.contains("folded"));
+  $("nearToMap").onclick = () => { setFold(true); toMap(); };
+  $("nearClear").onclick = () => { out.hidden = true; out.innerHTML = ""; out.classList.remove("folded"); q.value = ""; status(""); M.clearYou(); };
+  out.querySelectorAll(".near-place").forEach(b => b.onclick = () => { setFold(true); M.flyToPlace(+b.dataset.i); toMap(); });
 
   await M.ready;
   M.showYou(lat, lng, label, [...charging, ...shelters].slice(0, 3).map(x => [x.p.lat, x.p.lng]));
