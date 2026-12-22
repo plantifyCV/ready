@@ -511,3 +511,22 @@ dialog.lightbox::backdrop{background:#0d1a38d9}
 .jump .chip:hover{border-color:var(--blue)}
 .jump .chip[aria-current=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .jump .chip[hidden]{display:none}
+
+/* Phone section menu: "Jump to [section] ▾" + Storm mode on one row; links drop down as a list */
+.jump-toggle{display:none}
+@media(max-width:700px){
+ .bar{position:sticky}
+ .bar .wrap{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding-block:10px}
+ .jump-toggle{display:flex;align-items:center;gap:6px;flex:1;min-width:0;min-height:42px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;text-align:start}
+ .jt-k{font-weight:600;color:var(--soft);flex:none}
+ #jumpCur{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .jt-chev{flex:none;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin:-4px 2px 0 0;transition:transform .2s}
+ .bar.menu-open .jt-chev{transform:rotate(-135deg);margin-top:4px}
+ #storm{flex:none;order:2;min-height:42px;padding:0 12px}
+ .chips.jump{display:none;position:absolute;left:12px;right:12px;top:calc(100% - 2px);margin:0;padding:8px;flex-direction:column;flex-wrap:nowrap;gap:2px;overflow:visible;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 30px #0003;z-index:5}
+ .bar.menu-open .chips.jump{display:flex}
+ .jump .chip{min-height:46px;border:0;border-radius:10px;padding:0 14px;font-size:15.5px;justify-content:flex-start;background:transparent}
+ .jump .chip:hover{background:light-dark(#eef4ff,#1f2c4d)}
+ .jump .chip[aria-current=true]{background:var(--navy);color:#fff}
+}
+@media(max-width:700px){.jt-k{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.jump-toggle::before{content:"";flex:none;width:16px;height:12px;margin-right:4px;background:linear-gradient(currentColor 0 0) top/100% 2.5px no-repeat,linear-gradient(currentColor 0 0) center/100% 2.5px no-repeat,linear-gradient(currentColor 0 0) bottom/100% 2.5px no-repeat}}

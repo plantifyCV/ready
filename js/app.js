@@ -77,6 +77,13 @@ chips.addEventListener("click", e => {
   scrollToY(t.getBoundingClientRect().top + scrollY - barH() - 8);
   history.replaceState(null, "", a.getAttribute("href"));
 });
+/* On phones the links fold into a "Jump to" dropdown (CSS shows the toggle only on narrow screens) */
+const jt = $("jumpToggle");
+const setMenu = open => { barEl.classList.toggle("menu-open", open); jt.setAttribute("aria-expanded", String(open)); };
+jt.addEventListener("click", () => setMenu(!barEl.classList.contains("menu-open")));
+chips.addEventListener("click", e => { if (e.target.closest("a.chip")) setMenu(false); });
+document.addEventListener("click", e => { if (barEl.classList.contains("menu-open") && !barEl.contains(e.target)) setMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && barEl.classList.contains("menu-open")) { setMenu(false); jt.focus(); } });
 let spyQueued = false;
 function spy() {
   spyQueued = false;
@@ -87,7 +94,7 @@ function spy() {
     if (t && !a.hidden && t.getBoundingClientRect().top - barH() - 40 <= 0) cur = a;
   });
   jumps.forEach(a => a === cur ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
-  if (cur && chips.scrollWidth > chips.clientWidth) chips.scrollTo({left: cur.offsetLeft - 24, behavior: "smooth"});
+  $("jumpCur").textContent = cur ? cur.textContent : "a section";
 }
 if (!inFrame) addEventListener("scroll", () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(spy); } }, {passive: true});
 

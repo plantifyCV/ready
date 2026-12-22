@@ -33,7 +33,7 @@ Fun and flyer-inspired (the Nov 14 workshop flyer), while complementing plantify
 
 ## Files
 - `index.html` is markup only. Styles are in `css/site.css`.
-- `js/app.js`: link sections, the section bar (jump links to Map, Emergency, Preparedness, Prep checklist, Nature, Partners; scrolls below the sticky bar, highlights the current section, hides links to sections storm mode hides; in the iframe the page-wide # link handler scrolls the parent), storm mode, checklist, iframe messaging, workshop panel, hero video controls.
+- `js/app.js`: link sections, the section bar (jump links to Map, Emergency, Preparedness, Prep checklist, Nature, Partners; scrolls below the sticky bar, highlights the current section, hides links to sections storm mode hides; on phones (≤700px) the links fold into a "☰ [current section] ▾" dropdown beside Storm mode; in the iframe the page-wide # link handler scrolls the parent), storm mode, checklist, iframe messaging, workshop panel, hero video controls.
 - `js/live.js`: fetches the live feeds, refreshes them on timers, fills the "Live now" strip, and shares the data through `ElNinoLive.on()` / `ElNinoLive.get()`.
 - `js/map.js`: the Leaflet map (`window.ElNinoMap`).
 - `js/near.js`: the "Find help near you" address lookup.
