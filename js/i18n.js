@@ -110,7 +110,7 @@ const ES = {
 "Shelters, food and help finding services in Alameda County": "Refugios, comida y ayuda para encontrar servicios en el Condado de Alameda",
 "Never drive into water": "Nunca maneje por el agua",
 "Turn around. A foot of moving water can float a car.": "Dé la vuelta. Un pie (30 cm) de agua en movimiento puede arrastrar un auto.",
-"Map: what's open and what's happening": "Mapa: qué está abierto y qué está pasando",
+"Map: where to find help and what's happening": "Mapa: dónde encontrar ayuda y qué está pasando",
 "Charging centers, shelters, sandbags and live conditions across the Eden Area.": "Centros de carga, refugios, sacos de arena y condiciones en vivo en el área de Eden.",
 "Find help near an address": "Buscar ayuda cerca de una dirección",
 "Find help near you": "Busque ayuda cerca de usted",
