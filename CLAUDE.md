@@ -17,7 +17,7 @@ Hayward, San Leandro, San Lorenzo, Castro Valley (including unincorporated Cherr
 - **Emergency info must be accurate: never invent addresses, hours or phone numbers.** Don't add claims (flood thresholds, "safe" levels) that no official source states.
 - Three top-level groups (Plantify's original list): **Emergency Safety**, **Preparedness & Education**, **Nature & Long-Term Resilience**. Topic chips filter by finer tags (alerts, live, roads, help, home, land, science, nature).
 - Lindsey's original links are canonical where they overlap (e.g. AC Alert → alamedacountyca.gov/ready/connect.htm, shelters/charging → haywardrec.org pages, 211 disaster page, fire.acgov.org preparedness, ebda.org First Mile Levee, ebparks.org/parks/hayward).
-- Page sections, top to bottom: hero (video), "Live now" strip, El Niño status strip (NOAA outlook, king tides), "Missed the workshop?" recap (a collapsed `<details>` so people reach the emergency info fast; links to `#workshop` open it), search/filter bar, storm mode banner, map section, Emergency Safety links, sandbag sites and roads that close first, Preparedness links, Nature links, prep checklist (ticks saved in localStorage by item id, so items can be added, removed or reordered), partner logos, Plantify band (mailing list, Garden Stewards, what we do), footer.
+- Page sections, top to bottom: hero (video), "Live now" strip, El Niño status strip (NOAA outlook, king tides), "Missed the workshop?" recap (a collapsed `<details>` so people reach the emergency info fast; links to `#workshop` open it), sticky topic bar (Storm mode + topic chips; the text search box was removed Dec 21 at Lindsey's request), storm mode banner, map section, Emergency Safety links, sandbag sites and roads that close first, Preparedness links, Nature links, prep checklist (ticks saved in localStorage by item id, so items can be added, removed or reordered), partner logos, Plantify band (mailing list, Garden Stewards, what we do), footer.
 - Storm mode shows only urgent links and phone numbers.
 - **The site is meant to become an evergreen emergency guide after El Niño.** Anything dated goes in `data/status.json` with an end date: status boxes (`from`/`until`; the strip hides when none are left), the hero wording (`season.until`, then the evergreen "Ready for storms" wording) and the workshop recap (`workshop_until`, then it's removed and the hero button points to Find help near you). `?today=YYYY-MM-DD` previews another date. Don't hand-type dated facts into `index.html`.
 - Workshop collaborators credited on the flyer: SF Estuary Partnership, CORE (Community Organized Relief Effort), Regional Government Services, East Bay Dischargers Authority and HASPA (Hayward Area Shoreline Planning Agency). The "Our partners" section adds the other partners from Plantify's shoreline page: East Bay Regional Park District, HARD, City of Hayward, Greenbelt Alliance, Teach Earth Action and Alameda County Mosquito Abatement District.
@@ -33,7 +33,7 @@ Fun and flyer-inspired (the Nov 14 workshop flyer), while complementing plantify
 
 ## Files
 - `index.html` is markup only. Styles are in `css/site.css`.
-- `js/app.js`: link sections, search, chips, storm mode, checklist, iframe messaging, workshop panel, hero video controls.
+- `js/app.js`: link sections, topic chips (tapping one filters the links, shows a "Showing N links for …" note with Show all, and scrolls down to them; the sandbag/road boxes follow their topics), storm mode, checklist, iframe messaging, workshop panel, hero video controls.
 - `js/live.js`: fetches the live feeds, refreshes them on timers, fills the "Live now" strip, and shares the data through `ElNinoLive.on()` / `ElNinoLive.get()`.
 - `js/map.js`: the Leaflet map (`window.ElNinoMap`).
 - `js/near.js`: the "Find help near you" address lookup.
@@ -47,7 +47,7 @@ Fun and flyer-inspired (the Nov 14 workshop flyer), while complementing plantify
 
 ## Map (Leaflet 1.9.4 from cdnjs)
 - Section order: compact "Find help near you" search bar (its progress and error messages show in the bar), search results (only after a search; a summary line with the nearest charging/shelter/sandbag distances plus Hide/Show details, See on map and Clear; folding or tapping a place collapses the cards so the map sits right under the summary), map key (layer buttons), map, weather alerts, then a closed dropdown listing all 19 places. The map is full width.
-- `.mapbox` has `isolation:isolate` so Leaflet's layers never cover the sticky search bar.
+- `.mapbox` has `isolation:isolate` so Leaflet's layers never cover the sticky topic bar.
 - Basemap: Mapbox outdoors if `MAPBOX_TOKEN` (a public `pk.` token) is set, else OpenStreetMap tiles. CARTO now requires a key, so don't use it. The basemap sits in its own pane with a CSS tint (`.osm-soft`); custom zoom and "whole area" controls; styled popups.
 - Pins are teardrop icons per type: bolt = charging, house = shelter, bags = sandbags, house + yellow bolt = both. The same icons appear on the layer buttons, the place list and the alerts.
 - Layers:

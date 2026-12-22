@@ -50,7 +50,7 @@ stBtn.addEventListener("click", () => { storm(!document.body.classList.contains(
 try { if (localStorage.getItem("en-storm")) storm(true); } catch (e) {}
 
 /* ---------- Link sections, search and topic chips ---------- */
-const box = $("sections"), chips = $("chips"), q = $("q"), empty = $("empty");
+const box = $("sections"), chips = $("chips");
 let tag = "";
 function renderLinks(data) {
   const T = data.tags;
@@ -68,22 +68,36 @@ function renderLinks(data) {
   $("emergency")?.after($("local"));
 }
 function filter() {
-  const v = q.value.trim().toLowerCase(); let shown = 0;
+  let shown = 0;
   box.querySelectorAll(".sec[data-sec]").forEach(sec => {
     let n = 0;
     sec.querySelectorAll(".card").forEach(c => {
-      const ok = (!tag || c.dataset.g === tag) && (!v || c.textContent.toLowerCase().includes(v));
+      const ok = !tag || c.dataset.g === tag;
       c.classList.toggle("hide", !ok); if (ok) n++;
     });
     sec.classList.toggle("hide", !n); shown += n;
   });
-  empty.style.display = shown ? "none" : "block";
-  ["sandbags", "roads"].forEach(id => { const p = $(id); p.classList.toggle("hide", !!v && !p.textContent.toLowerCase().includes(v)); });
+  // The hand-written sandbag and road boxes follow the topics they belong to
+  $("sandbags")?.classList.toggle("hide", !!tag && !["home", "help"].includes(tag));
+  $("roads")?.classList.toggle("hide", !!tag && tag !== "roads");
+  const loc = $("local"); if (loc) loc.classList.toggle("hide", !!tag && ["sandbags", "roads"].every(id => $(id)?.classList.contains("hide")));
+  // Say what's filtered, right above the links (they sit below the map, out of sight of the top bar)
+  const note = $("filterNote"), chip = chips.querySelector(`.chip[data-t="${tag}"]`);
+  if (!tag) { note.hidden = true; return; }
+  const what = chip ? `<b>${esc(chip.textContent.trim())}</b>` : "";
+  note.innerHTML = `<span>Showing ${shown} ${shown === 1 ? "link" : "links"} for ${what}.</span><button type="button" id="filterAll">Show all</button>`;
+  note.hidden = false;
+  $("filterAll").onclick = () => { tag = ""; chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.t === "")); filter(); };
 }
-q.addEventListener("input", filter);
+/* Jump down to the filtered links, below the sticky bar */
+function toResults() {
+  const el = $("filterNote").hidden ? box : $("filterNote"), bar = document.querySelector(".bar");
+  scrollToY(el.getBoundingClientRect().top + scrollY - (inFrame ? 0 : (bar ? bar.offsetHeight : 0) + 12));
+}
 chips.addEventListener("click", e => {
   const b = e.target.closest(".chip"); if (!b) return;
   tag = b.dataset.t; chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b)); filter();
+  if (tag) toResults();
 });
 
 /* ---------- Prep checklist (ticks saved in this browser, by item id) ---------- */
