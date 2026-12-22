@@ -16,7 +16,7 @@ if (location.hash === "#workshop" && wsBox) wsBox.open = true;
 function scrollToY(y) { inFrame ? parent.postMessage({elnino: "scroll", y}, "*") : scrollTo({top: y, behavior: "smooth"}); }
 if (inFrame) {
   document.documentElement.classList.add("framed");
-  const send = () => parent.postMessage({elnino: "height", h: document.documentElement.scrollHeight}, "*");
+  const send = () => parent.postMessage({elnino: "height", h: Math.ceil(document.body.getBoundingClientRect().height)}, "*");
   new ResizeObserver(send).observe(document.body);
   addEventListener("load", send);
   document.addEventListener("click", e => {
@@ -37,6 +37,37 @@ if (vid) {
   vt?.addEventListener("click", () => vid.paused ? vid.play() : vid.pause());
   const last = [...vid.querySelectorAll("source")].pop();
   last?.addEventListener("error", () => { hero.classList.add("novideo"); vid.remove(); });
+}
+
+/* ---------- Compact view (?view=compact, for the Weebly embed) ----------
+   Shows only the header, "Live now", the 911 note and a few buttons. Any button, or any link to a part of the
+   page that is hidden, opens the full guide in place (the iframe grows with it). "Show less" folds it back. */
+const root = document.documentElement;
+if (root.classList.contains("compact")) {
+  // Hold the video back until the guide is opened, so the embed loads fast
+  const srcs = vid ? [...vid.querySelectorAll("source")] : [];
+  if (vid) { vid.removeAttribute("autoplay"); srcs.forEach(s => s.remove()); vid.load(); }
+  const isOpen = () => root.classList.contains("expanded");
+  const open = target => {
+    if (!isOpen()) {
+      root.classList.add("expanded");
+      window.ElNinoOpened?.();
+      if (vid && srcs.length && !vid.querySelector("source")) { srcs.forEach(s => vid.appendChild(s)); vid.load(); }
+      if (vid && !(matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData)) vid.play().catch(() => {});
+      window.ElNinoMap?.ready.then(m => m && m.invalidateSize());
+    }
+    // In the iframe, grow the frame first so the host page is tall enough to scroll to the section
+    if (inFrame) parent.postMessage({elnino: "height", h: Math.ceil(document.body.getBoundingClientRect().height)}, "*");
+    if (target) { const el = document.querySelector(target); if (el) scrollToY(el.getBoundingClientRect().top + scrollY - (inFrame ? 0 : 70)); }
+  };
+  const close = () => { root.classList.remove("expanded"); vid?.pause(); scrollToY(0); };
+  document.querySelectorAll("#compactBar [data-open]").forEach(b => b.addEventListener("click", () => open(b.dataset.open)));
+  $("cbLess")?.addEventListener("click", close);
+  // A link to a hidden part of the page (like the weather alerts tile) opens the guide first
+  document.addEventListener("click", e => {
+    const l = e.target.closest('a[href^="#"]'); if (!l || isOpen() || l.closest("#compactBar")) return;
+    open();
+  }, true);
 }
 
 /* ---------- Storm mode ---------- */

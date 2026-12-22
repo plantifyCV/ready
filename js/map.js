@@ -272,7 +272,7 @@ showFloodKey = on => { if (on) { floodKey.addTo(map); drawFloodKey(); } else flo
   document.body.appendChild(js);
 }
 
-fetch("data/places.json", {cache: "no-cache"}).then(r => r.json()).then(d => { P = d.places; drawList(); initMap(); })
+(window.ElNinoOpen || Promise.resolve()).then(() => fetch("data/places.json", {cache: "no-cache"})).then(r => r.json()).then(d => { P = d.places; drawList(); initMap(); })
   .catch(err => { console.error(err); msg.textContent = t("The map couldn't load. Try refreshing the page."); readyResolve(null); });
 
 return {ready, places: () => P, hasPin, officialLinks, OFFICIAL, flyToPlace, showYou, clearYou, badge, glyph, COL, dirURL};

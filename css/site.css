@@ -550,3 +550,22 @@ footer .tr-note{color:#fff;font-weight:600}
 
 /* Rain streaks over the hero: turned off for now (Dec 21, 2026). Delete this line to bring them back. */
 .hero-rain{display:none}
+
+/* ---------- Compact view (?view=compact, for the Weebly embed) ---------- */
+.compact-bar{display:none;background:var(--navy);padding:4px 0 22px}
+.compact-bar .wrap{display:flex}
+.cb-closed{display:flex;flex-wrap:wrap;gap:10px}
+.cb-open{display:none}
+.compact-bar .btn{cursor:pointer;font:inherit;font-weight:700}
+html.compact .compact-bar{display:block}
+html.compact.expanded .cb-closed{display:none}
+html.compact.expanded .cb-open{display:block}
+html.compact.expanded .compact-bar{padding:0 0 14px}
+/* Before it's opened: hide everything but the header, Live now, these buttons and the footer's disclaimer */
+html.compact:not(.expanded) body > :not(.hero):not(#live):not(#compactBar):not(footer):not(svg):not(script){display:none!important}
+html.compact:not(.expanded) footer .wrap > :not(.disclaimer){display:none}
+html.compact:not(.expanded) .hero{min-height:0}
+html.compact:not(.expanded) .hero-video,html.compact:not(.expanded) #heroLede,html.compact:not(.expanded) .hero .cta{display:none}
+html.compact:not(.expanded) .hero-text{padding-bottom:64px}
+html.compact:not(.expanded) .hero-waves{height:44px}
+@media (max-width:700px){.cb-closed .btn{flex:1 1 100%;justify-content:center;text-align:center}}

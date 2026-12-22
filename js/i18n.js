@@ -58,6 +58,9 @@ const ES = {
 "Official sandbag info:": "Información oficial sobre sacos de arena:",
 "Alameda County": "Condado de Alameda",
 "City of Hayward": "Ciudad de Hayward",
+"Open the guide": "Abrir la guía",
+"See the full guide": "Ver la guía completa",
+"Show less": "Ver menos",
 "Current El Niño status": "Estado actual de El Niño",
 "Nov": "nov",
 "Native Plant Ecosystem Shoreline Walk & Workshop": "Caminata y taller sobre el ecosistema de plantas nativas de la costa",
@@ -420,13 +423,15 @@ function setupToggle() {
   a.textContent = es ? "English" : "Español";
   a.lang = other;
   a.setAttribute("aria-label", es ? "View in English" : "Ver en español");
-  a.addEventListener("click", e => { e.preventDefault(); const v = new URL(location.href); v.searchParams.set("lang", other); location.href = v.pathname + v.search; });   // no #section, so the new page opens at the top
+  a.addEventListener("click", e => { e.preventDefault(); const v = new URL(location.href); v.searchParams.set("lang", other); try { sessionStorage.setItem("en-lang-switch", "1"); } catch (e) {} location.href = v.pathname + v.search; });   // no #section, so the new page opens at the top
 }
 
 if (es) translatePage();
 setupToggle();
 /* After switching language, open at the top (not wherever the browser remembers) */
-if (param && !location.hash) {
+/* (only right after the language button was tapped, not every time a ?lang= link opens) */
+let switched = false; try { switched = sessionStorage.getItem("en-lang-switch") === "1"; sessionStorage.removeItem("en-lang-switch"); } catch (e) {}
+if (switched && !location.hash) {
   try { history.scrollRestoration = "manual"; } catch (e) {}
   addEventListener("load", () => { if (self !== top) parent.postMessage({elnino: "scroll", y: 0}, "*"); else scrollTo(0, 0); });
 }
