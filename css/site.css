@@ -569,3 +569,7 @@ html.compact .hero-waves{height:44px}
 /* Source links in the live-data note */
 .live-src a{color:#fff;text-decoration:underline;text-decoration-color:var(--sun);text-underline-offset:3px;text-decoration-thickness:2px}
 .live-src a:hover{color:var(--sun)}
+
+/* Places list: the 'possible sites' warning sits under the list title (Dec 21, 2026) */
+.plist-box summary .map-warn{display:block;margin:4px 0 0;font-size:14px;font-weight:700;color:light-dark(#b3261e,#ff9b8f);line-height:1.35}
+.plist-box + .map-official{margin-top:10px}
