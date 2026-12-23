@@ -1,4 +1,4 @@
-# Ready for El Niño: Hayward–Eden Area
+# Ready for El Niño: San Leandro–Hayward–Eden Area
 
 A community guide from [Plantify](https://www.plantify.org/) for the 2026–27 El Niño winter in Hayward, San Leandro, San Lorenzo, Castro Valley and up Crow Canyon. It gathers emergency alerts, shelters and charging centers, sandbag sites, live conditions, prep tips and the nature-based work protecting our shoreline, all in one place.
 

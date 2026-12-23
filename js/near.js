@@ -136,7 +136,7 @@ async function show(spot) {
 </div>
 <div class="near-body" id="nearBody">
    ${approx ? `<p class="near-far">${t("We found the street but not that house number, so the pin may be off by a mile or more. Check the spelling, or tap <b>Use my location</b> when you're at home.")}</p>` : ""}
-   ${far ? `<p class="near-far">${t("This spot is outside the Hayward–Eden Area this guide covers, so the closest places below may be far away.")}</p>` : ""}
+   ${far ? `<p class="near-far">${t("This spot is outside the San Leandro–Hayward–Eden Area this guide covers, so the closest places below may be far away.")}</p>` : ""}
    <div class="near-grid">
     ${card("c-charging", "Closest charging centers", `<ul class="near-list">${placeRows(charging, "c")}</ul><p class="near-note">${CHARGING_NOTE}</p><p class="near-off">${t("Check the official list before you go:")} <a href="${M.OFFICIAL.charging}" target="_blank" rel="noopener">${t("HARD charging centers")}</a></p>`)}
     ${card("c-shelter", "Closest shelters", `<ul class="near-list">${placeRows(shelters, "s")}</ul><p class="near-note">${t("Shelters open in a major emergency. Watch AC Alert or call 211 to find out which are open.")}</p><p class="near-off">${t("Check the official list before you go:")} <a href="${M.OFFICIAL.shelter}" target="_blank" rel="noopener">${t("HARD shelters")}</a></p>`)}

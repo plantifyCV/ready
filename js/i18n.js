@@ -334,7 +334,7 @@ const ES = {
 "See on map": "Ver en el mapa",
 "Clear": "Borrar",
 "We found the street but not that house number, so the pin may be off by a mile or more. Check the spelling, or tap <b>Use my location</b> when you're at home.": "Encontramos la calle pero no ese número, así que el marcador podría estar a una milla o más del lugar correcto. Revise cómo lo escribió, o toque <b>Usar mi ubicación</b> cuando esté en casa.",
-"This spot is outside the Hayward–Eden Area this guide covers, so the closest places below may be far away.": "Este lugar está fuera del área de Hayward–Eden que cubre esta guía, así que los lugares más cercanos podrían estar lejos.",
+"This spot is outside the San Leandro–Hayward–Eden Area this guide covers, so the closest places below may be far away.": "Este lugar está fuera del área de San Leandro–Hayward–Eden que cubre esta guía, así que los lugares más cercanos podrían estar lejos.",
 "Closest charging centers": "Centros de carga más cercanos",
 "Closest shelters": "Refugios más cercanos",
 "Shelters open in a major emergency. Watch AC Alert or call 211 to find out which are open.": "Los refugios abren en una emergencia grave. Esté atento a AC Alert o llame al 211 para saber cuáles están abiertos.",
