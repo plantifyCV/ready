@@ -408,7 +408,30 @@ const ES = {
 "Mostly clear": "Mayormente despejado",
 "Sunny": "Soleado",
 "Clear skies": "Cielo despejado",
-"Windy": "Ventoso"
+"Windy": "Ventoso",
+/* County emergency status tile and evacuation zone card (Dec 22, 2026) */
+"County emergency status": "Estado de emergencia del condado",
+"the county emergency page": "la página de emergencias del condado",
+"1 update": "1 actualización",
+"{n} updates": "{n} actualizaciones",
+"No active incidents": "Sin incidentes activos",
+"Shelters, animal shelters, health and water alerts from the county Office of Emergency Services.": "Refugios, refugios para animales y alertas de salud y de agua de la Oficina de Servicios de Emergencia del condado.",
+"Animal Shelters": "Refugios para animales",
+"Health Alerts": "Alertas de salud",
+"Water Alerts": "Alertas de agua",
+"Press Releases": "Comunicados de prensa",
+"Alameda County Office of Emergency Services": "Oficina de Servicios de Emergencia del Condado de Alameda",
+"and the": "y la",
+"Your evacuation zone": "Su zona de evacuación",
+"Alameda County uses evacuation zones. Look up the zone for this spot, and any active evacuation orders, on the county's evacuation map.": "El Condado de Alameda usa zonas de evacuación. Busque la zona de este lugar, y cualquier orden de evacuación activa, en el mapa de evacuación del condado.",
+"Open the evacuation map": "Abrir el mapa de evacuación",
+"The map is run by Genasys Protect for the": "El mapa lo administra Genasys Protect para la",
+"Opening it shares this spot with Genasys.": "Al abrirlo, se comparte este lugar con Genasys.",
+/* Map keys that fold (js/map.js) */
+"Hide the radar key": "Ocultar la leyenda del radar",
+"Show the radar key": "Mostrar la leyenda del radar",
+"Hide the flood zone key": "Ocultar la leyenda de zonas de inundación",
+"Show the flood zone key": "Mostrar la leyenda de zonas de inundación"
 };
 
 const norm = s => s.replace(/\s+/g, " ").trim();

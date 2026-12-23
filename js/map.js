@@ -242,19 +242,39 @@ const FloodTiles = L.TileLayer.extend({getTileUrl(c) {
   return `${FLOOD_EXPORT}?bbox=${a.x},${b.y},${b.x},${a.y}&bboxSR=3857&imageSR=3857&size=${ts.x},${ts.y}&layers=show:28&format=png32&transparent=true&f=image`;
 }});
 flood = new FloodTiles("", {tileSize: 512, minZoom: FLOOD_MIN_ZOOM, maxZoom: 19, opacity: .9, attribution: "Flood zones: FEMA"});
+/* Map keys (radar, flood zones) fold into a small square button when tapped, and open again when the button is tapped.
+   They start open; the choice is kept while the page is open, even when the layer is turned off and on. */
+const keyFolded = {radar: false, flood: false};
+const KEY_LABEL = {radar: ["Hide the radar key", "Show the radar key"], flood: ["Hide the flood zone key", "Show the flood zone key"]};
+function decorateKey(d, kind) {
+  d.querySelector(".key-min")?.remove(); d.querySelector(".key-ico")?.remove();
+  d.insertAdjacentHTML("afterbegin", `<button type="button" class="key-min" aria-label="${t(KEY_LABEL[kind][0])}">–</button><button type="button" class="key-ico key-ico-${kind}" aria-label="${t(KEY_LABEL[kind][1])}"><i></i></button>`);
+  d.classList.toggle("folded", keyFolded[kind]);
+}
+function foldableKey(d, kind) {
+  d.classList.add("map-key");
+  L.DomEvent.disableClickPropagation(d);
+  d.addEventListener("click", e => {
+    if (e.target.closest(".fk-zoom")) return;           // the "Zoom in" button does its own thing
+    keyFolded[kind] = !d.classList.contains("folded");
+    d.classList.toggle("folded", keyFolded[kind]);
+    (keyFolded[kind] ? d.querySelector(".key-ico") : d.querySelector(".key-min"))?.focus({preventScroll: true});
+  });
+}
 floodKey = L.control({position: "bottomleft"});
-floodKey.onAdd = () => { const d = L.DomUtil.create("div", "flood-key"); L.DomEvent.disableClickPropagation(d); return d; };
+floodKey.onAdd = () => { const d = L.DomUtil.create("div", "flood-key"); foldableKey(d, "flood"); return d; };
 const drawFloodKey = () => { const d = floodKey.getContainer(); if (!d || !st.flood) return;
   d.innerHTML = map.getZoom() < FLOOD_MIN_ZOOM
     ? `<button type="button" class="fk-zoom">${t("Zoom in to see flood zones")}</button>`
     : `<b><i class="fk-swatch"></i>${t("High risk: 1% or more chance of flooding a year")}</b><b><i class="fk-swatch fk-mod"></i>${t("Moderate risk: 0.2% chance a year")}</b><small>${t("FEMA flood zones. Labels show the zone (AE, VE = coastal waves) and flood elevation.")}</small>`;
-  d.querySelector(".fk-zoom")?.addEventListener("click", () => map.setZoom(FLOOD_MIN_ZOOM)); };
+  d.querySelector(".fk-zoom")?.addEventListener("click", () => map.setZoom(FLOOD_MIN_ZOOM));
+  decorateKey(d, "flood"); };
 map.on("zoomend", drawFloodKey);
 showFloodKey = on => { if (on) { floodKey.addTo(map); drawFloodKey(); } else floodKey.remove(); };
     // Live radar straight from NOAA / National Weather Service (MRMS base reflectivity, updated every few minutes)
     radar = L.tileLayer.wms(RADAR_WMS, {layers: "1", format: "image/png", transparent: true, opacity: .7, attribution: "Radar: NOAA/NWS"});
     radarKey = L.control({position: "bottomleft"});
-    radarKey.onAdd = () => { const d = L.DomUtil.create("div", "radar-key"); d.innerHTML = `<b>${t("Rain on radar")}</b><span class="rk-bar"></span><span class="rk-lbl"><i>${t("Light")}</i><i>${t("Heavy")}</i></span><small id="radarTime"></small>`; return d; };
+    radarKey.onAdd = () => { const d = L.DomUtil.create("div", "radar-key"); d.innerHTML = `<b>${t("Rain on radar")}</b><span class="rk-bar"></span><span class="rk-lbl"><i>${t("Light")}</i><i>${t("Heavy")}</i></span><small id="radarTime"></small>`; foldableKey(d, "radar"); decorateKey(d, "radar"); return d; };
     // Weather alert shapes sit in their own pane under the pins and closures, lightly tinted
     map.createPane("alertPane").style.zIndex = 350;
     alertLayer = L.geoJSON(null, {pane: "alertPane", style: {color: "#c3342a", weight: 2, dashArray: "4 4", fillOpacity: .05}, onEachFeature: (f, l) => l.bindPopup(`<div class="pop"><b>${esc(f.properties.event ? f.properties.event.split(", ").map(e => t(e)).join(", ") : t("Weather alert"))}</b><small class="pop-src">${t("Source: National Weather Service")}</small></div>`)});

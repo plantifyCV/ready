@@ -52,6 +52,23 @@ const feeds = {
     }
     return out;
   }},
+  /* Alameda County OES emergency page: the status lines county staff post for shelters, animal shelters,
+     health and water alerts, and press releases ("No active incident at this time." when quiet).
+     Read through the site's public WordPress API, which allows browser requests. It is typed text, not a
+     data feed: if the page is rebuilt and the lines can't be found, the tile says so and links the page. */
+  county: {every: 10, load: async () => {
+    const j = await getJSON("https://oes.alamedacountyca.gov/wp-json/wp/v2/pages?slug=emergency&_fields=modified_gmt,content");
+    const text = new DOMParser().parseFromString(j[0].content.rendered, "text/html").body.textContent;
+    const items = [], re = /\[et_pb_accordion_item title=["\u201d\u2033](.*?)["\u201d\u2033][^\]]*\]([\s\S]*?)\[\/et_pb_accordion_item\]/g;
+    let m;
+    while ((m = re.exec(text))) {
+      const title = m[1].trim(), body = m[2].replace(/\s+/g, " ").trim();
+      if (!/shelter|health|water|press/i.test(title)) continue;
+      items.push({title, text: body, quiet: !body || /^(no active incident|there are no current)/i.test(body)});
+    }
+    if (!items.length) throw new Error("county status lines not found");
+    return {items, modified: new Date(j[0].modified_gmt + "Z")};
+  }},
   /* San Lorenzo Creek: latest gage height and flow, plus the trend over the last hour */
   creek: {every: 15, load: async () => {
     const j = await getJSON(`https://waterservices.usgs.gov/nwis/iv/?format=json&sites=${USGS_SITE}&parameterCd=00060,00065&period=PT3H`);
@@ -146,6 +163,14 @@ if (strip) {
     strip.querySelector('[data-live="outages"]').classList.toggle("lv-warm", people >= 500);
     tile("outages", list.length ? `<b class="lv-big">${t("{n} out", {n: people.toLocaleString(I18N.locale)})}</b><span>${list.length === 1 ? t("Homes and businesses without power, across 1 outage.") : t("Homes and businesses without power, across {n} outages.", {n: list.length})}</span>`
       : `<b class="lv-big">${t("None")}</b><span>${esc(t("No PG&E outages reported in the area."))}</span>`);
+  });
+  on("county", (c, err) => {
+    if (err) return fail("county", "the county emergency page", "https://oes.alamedacountyca.gov/emergency/");
+    const active = c.items.filter(x => !x.quiet), cut = s => s.length > 130 ? s.slice(0, 127).replace(/\s+\S*$/, "") + "…" : s;
+    strip.querySelector('[data-live="county"]').classList.toggle("lv-warm", active.length > 0);
+    tile("county", active.length
+      ? `<b class="lv-big">${active.length === 1 ? t("1 update") : t("{n} updates", {n: active.length})}</b><span>${active.slice(0, 3).map(x => `<b>${esc(t(x.title))}:</b> ${esc(cut(x.text))}`).join(" ")}</span>`
+      : `<b class="lv-big">${t("No active incidents")}</b><span>${t("Shelters, animal shelters, health and water alerts from the county Office of Emergency Services.")}</span>`);
   });
   on("_any", () => { const s = document.getElementById("liveTime"); if (s) s.textContent = t("Updated {t}", {t: time(Date.now())}); });
 }

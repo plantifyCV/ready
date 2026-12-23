@@ -160,6 +160,7 @@ The "Live now" strip and the map pull fresh public data while the page is open:
 - **San Lorenzo Creek level:** U.S. Geological Survey stream gauge
 - **Bay tides:** NOAA tide predictions (Alameda station)
 - **Power outages:** PG&E's outage map
+- **County emergency status:** the shelter, animal shelter, health, water and press release lines on the Alameda County Office of Emergency Services emergency page
 - **Flood zones:** FEMA flood maps
 - **Hazards at an address:** Cal OES MyHazards
 - **Address lookup:** OpenStreetMap (addresses aren't saved)

@@ -91,7 +91,11 @@ function renderLinks(data) {
   box.innerHTML = data.sections.map((s, i) => `
    <section class="sec${s.links.some(x => x.urgent) ? "" : " calm"}" id="${esc(s.id)}" data-sec="${esc(s.id)}">
     <div class="sec-head"><span class="num" aria-hidden="true">${i + 1}</span><div><h2>${esc(f(s, "title"))}</h2><p>${esc(f(s, "about"))}</p></div></div>
-    <div class="grid">${s.links.map(x => `
+    <div class="grid">${s.links.map(x => x.button ? `
+     <div class="card has-btn${x.urgent ? " urgent" : ""}" data-g="${esc(x.tag)}">
+      <span class="tag">${esc(T[x.tag] || x.tag)}</span><h3><a class="card-link" href="${esc(f(x, "url"))}" target="_blank" rel="noopener">${esc(f(x, "name"))}</a></h3><p>${esc(f(x, "about"))}</p>
+      <a class="card-btn" href="${esc(f(x.button, "url"))}" target="_blank" rel="noopener">${esc(f(x.button, "label"))} ↗</a>
+      <small>${esc(new URL(f(x, "url")).hostname.replace(/^www\./, ""))}</small></div>` : `
      <a class="card${x.urgent ? " urgent" : ""}" href="${esc(f(x, "url"))}" target="_blank" rel="noopener" data-g="${esc(x.tag)}">
       <span class="tag">${esc(T[x.tag] || x.tag)}</span><h3>${esc(f(x, "name"))}</h3><p>${esc(f(x, "about"))}</p>
       <small>${esc(new URL(f(x, "url")).hostname.replace(/^www\./, ""))}</small></a>`).join("")}
