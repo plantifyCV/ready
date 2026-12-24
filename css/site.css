@@ -671,3 +671,10 @@ html.compact .wx-now{margin-top:10px}
 .key-ico-radar i{background:conic-gradient(#9fd3f5,#3a8fd9,#2bbf4a,#f2e22a,#f29b1e,#e2341d,#b5179e,#9fd3f5)}
 .key-ico-flood i{border-radius:4px;background:linear-gradient(180deg,#7fe3f2 0 50%,#f7c08a 50% 100%);border:1px solid #3aa9c0}
 .map-key.folded > .key-ico:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+
+/* ---------- Paged lightbox (Disaster Ready Guide) ---------- */
+.lb-pager{display:flex;align-items:center;justify-content:center;gap:14px;padding:0 16px 10px}
+.lb-pager button{width:44px;height:44px;border-radius:50%;border:2px solid var(--blue);background:var(--blue);color:#fff;font-size:28px;line-height:1;cursor:pointer;padding:0 0 3px}
+.lb-count{min-width:9em;text-align:center;font-weight:700;font-size:15px}
+.lb-paged.zoomed .lb-view img{width:1500px}
+@media(max-width:700px){.lb-paged.zoomed .lb-view img{width:1100px}}

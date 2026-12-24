@@ -13,7 +13,7 @@ const PGE = "https://ags.pge.esriemcs.com/arcgis/rest/services/43/outages/MapSer
 const MAP_MIN_CUSTOMERS = 8;                                             // smaller outages are counted but not drawn on the map
 const GARDEN = "37.6863,-122.1026";                                     // Plantify's community garden, 20097 Mission Blvd, Hayward (Esri geocoder)
 const WX_STATIONS = ["KHWD", "KOAK"];                                    // Hayward airport, then Oakland airport
-let wxHourly = null;                                                     // the garden's hourly forecast address, looked up once
+let wxHourly = "https://api.weather.gov/gridpoints/MTR/95,99/forecast/hourly"; // the garden's hourly forecast (from /points/37.6863,-122.1026; looked up again if it ever stops working)
 
 const data = {}, subs = {}, errs = {};
 const emit = k => (subs[k] || []).forEach(cb => cb(data[k], errs[k]));
@@ -25,31 +25,34 @@ const notOver = f => !f.properties.endtime || f.properties.endtime > Date.now();
 const feeds = {
   /* National Weather Service alerts for three points across the area, deduplicated */
   alerts: {every: 10, load: async () => {
-    const seen = new Map();
-    for (const pt of NWS_POINTS) {
-      const j = await getJSON("https://api.weather.gov/alerts/active?point=" + pt, {headers: {Accept: "application/geo+json"}});
-      (j.features || []).forEach(f => seen.set(f.id, f));
-    }
+    const seen = new Map();   // the three points are asked at the same time
+    const all = await Promise.all(NWS_POINTS.map(pt => getJSON("https://api.weather.gov/alerts/active?point=" + pt, {headers: {Accept: "application/geo+json"}})));
+    all.forEach(j => (j.features || []).forEach(f => seen.set(f.id, f)));
     return [...seen.values()];
   }},
   /* Weather at Plantify's garden, for the hero's weather effect (js/weather.js).
      Uses a station reading from the last 90 minutes when there is one, else the forecast for this hour. */
   weather: {every: 15, load: async () => {
     const geo = {headers: {Accept: "application/geo+json"}};
-    if (!wxHourly) wxHourly = (await getJSON("https://api.weather.gov/points/" + GARDEN, geo)).properties.forecastHourly;
-    const per = (await getJSON(wxHourly, geo)).properties.periods || [];
+    const quick = () => ({...geo, signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined});   // give up on a slow station after 8 s
+    const forecast = async () => {
+      try { return await getJSON(wxHourly, geo); }
+      catch (e) { wxHourly = (await getJSON("https://api.weather.gov/points/" + GARDEN, geo)).properties.forecastHourly; return getJSON(wxHourly, geo); }
+    };
+    // Ask for the forecast and both stations at the same time (the Weather Service can take many seconds per request)
+    const [fc, ...obs] = await Promise.allSettled([forecast(), ...WX_STATIONS.map(st => getJSON(`https://api.weather.gov/stations/${st}/observations/latest`, quick()))]);
+    if (fc.status !== "fulfilled") throw fc.reason;
+    const per = fc.value.properties.periods || [];
     const now = Date.now(), p = per.find(x => new Date(x.endTime) > now) || per[0];
     if (!p) throw new Error("no forecast");
     const out = {text: p.shortForecast, temp: p.temperature, day: p.isDaytime, src: "forecast", t: new Date(p.startTime)};
-    for (const st of WX_STATIONS) {
-      try {
-        const o = (await getJSON(`https://api.weather.gov/stations/${st}/observations/latest`, geo)).properties;
-        if (!o.textDescription || now - new Date(o.timestamp) > 90 * 60 * 1000) continue;
-        out.text = o.textDescription; out.src = "obs"; out.station = st; out.t = new Date(o.timestamp);
-        if (o.temperature && o.temperature.value != null) out.temp = Math.round(o.temperature.value * 9 / 5 + 32);
-        break;
-      } catch (e) { /* try the next station */ }
-    }
+    obs.some((r, i) => {
+      const o = r.status === "fulfilled" && r.value.properties;
+      if (!o || !o.textDescription || now - new Date(o.timestamp) > 90 * 60 * 1000) return false;
+      out.text = o.textDescription; out.src = "obs"; out.station = WX_STATIONS[i]; out.t = new Date(o.timestamp);
+      if (o.temperature && o.temperature.value != null) out.temp = Math.round(o.temperature.value * 9 / 5 + 32);
+      return true;
+    });
     return out;
   }},
   /* Alameda County OES emergency page: the status lines county staff post for shelters, animal shelters,

@@ -23,7 +23,7 @@
   window.ElNinoOpen = new Promise(function (r) { window.ElNinoOpened = r; });
 })();
 </script>
-<link rel="stylesheet" href="css/site.css?v=20261222t">
+<link rel="stylesheet" href="css/site.css?v=20261223a">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ico-rain" viewBox="0 0 48 48"><path d="M14 30a9 9 0 0 1 1.2-17.9A12 12 0 0 1 38 16a7 7 0 0 1-1 14Z" fill="currentColor"/><path d="M16 35l-2 6M24 35l-2 6M32 35l-2 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol></svg>
@@ -98,11 +98,11 @@
   <p>About 40 neighbors joined Plantify at Oro Loma Marsh for a native plant ecosystem and shoreline walk and a Super El Niño storm-prep workshop. Here's what we covered, and where to pick it up on this page.</p>
   <div class="date-badge"><b>Sat, Nov 14</b><span>Oro Loma Sanitary District, San Lorenzo</span></div>
  </div>
- <!-- Workshop topics: the first card opens the field guide; the others jump to the matching section of this page. To make one a plain card again, change its <a class="step" href="..."> to <div class="step"> and its </a> to </div>. -->
+ <!-- Workshop topics: the first card opens the field guide and the third opens the Disaster Ready Guide; the others jump to the matching section of this page. To make one a plain card again, change its <a class="step" href="..."> to <div class="step"> and its </a> to </div>. -->
  <ol class="steps">
   <li><button type="button" class="step" data-lightbox="fieldGuide" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#ico-rain"/></svg><span><b>Native plants and shoreline ecology</b>How marsh and native plants buffer storms and tides.<em class="step-cta">See Plantify's shoreline field guide</em></span></button></li>
   <li><a class="step" href="#prep"><svg class="ico" aria-hidden="true"><use href="#ico-rain"/></svg><span><b>Climate science and the Super El Niño</b>What's happening in the Pacific and what it means here.</span></a></li>
-  <li><a class="step" href="#emergency"><svg class="ico" aria-hidden="true"><use href="#ico-rain"/></svg><span><b>Disaster preparedness tools</b>Alerts, shelters, sandbags, kits and plans.</span></a></li>
+  <li><button type="button" class="step" data-lightbox="readyGuide" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#ico-rain"/></svg><span><b>Disaster preparedness tools</b>Alerts, shelters, sandbags, kits and plans.<em class="step-cta">See the Disaster Ready Guide CORE shared</em></span></button></li>
   <li><a class="step" href="#nature"><svg class="ico" aria-hidden="true"><use href="#ico-rain"/></svg><span><b>Long-term solutions and the First Mile Levee</b>Living levees and the Hayward–Eden shoreline plans.</span></a></li>
  </ol>
  <p class="partners">In collaboration with the San Francisco Estuary Partnership, CORE (Community Organized Relief Effort), Regional Government Services, the East Bay Dischargers Authority and the Hayward Area Shoreline Planning Agency. <a href="#partners">See all our partners</a>.</p>
@@ -127,6 +127,31 @@
  <div class="lb-foot">
   <button type="button" class="lb-zoom" aria-pressed="false">Zoom in</button>
   <a class="lb-dl" href="https://www.plantify.org/uploads/5/0/0/3/50032585/hayward___eden_area_shoreline_field_guide__adjusted_border_.pdf" target="_blank" rel="noopener">Download the PDF (46 MB, for printing)</a>
+ </div>
+</dialog>
+
+<!-- ============ DISASTER READY GUIDE LIGHTBOX (opened by the third workshop card) ============
+     Listos California's Disaster Ready Guide (Cal OES, Ver. 4, Sept 2024), which CORE shared at the workshop.
+     Pages are images in assets/disaster-guide/en and /es (p1.jpg ... p20.jpg); the Spanish page shows the Spanish edition.
+     To use a newer edition, replace the images and update data-pages and the PDF links. -->
+<dialog class="lightbox lb-paged" id="readyGuide" aria-labelledby="rgTitle" data-pages="20" data-dir="assets/disaster-guide/en/" data-dir-es="assets/disaster-guide/es/">
+ <div class="lb-head">
+  <h2 id="rgTitle">Disaster Ready Guide <span>Five safety steps for any disaster, from Listos California, shared by CORE at the workshop</span></h2>
+  <button type="button" class="lb-close" data-close aria-label="Close">×</button>
+ </div>
+ <div class="lb-pager">
+  <button type="button" class="lb-prev" aria-label="Previous page">‹</button>
+  <span class="lb-count" aria-live="polite"></span>
+  <button type="button" class="lb-next" aria-label="Next page">›</button>
+ </div>
+ <div class="lb-view" tabindex="0">
+  <img width="1500" height="1941" alt="">
+ </div>
+ <div class="lb-foot">
+  <button type="button" class="lb-zoom" aria-pressed="false">Zoom in</button>
+  <a class="lb-dl" href="https://www.listoscalifornia.org/wp-content/uploads/2026/03/DisasterReadyGuide_EN.pdf" data-href-es="https://www.listoscalifornia.org/wp-content/uploads/2026/03/DisasterReadyGuide_ES.pdf" target="_blank" rel="noopener">Download the PDF (1 MB, accessible, with fill-in pages)</a>
+  <a class="lb-dl" href="https://www.listoscalifornia.org/resources/?_search=disaster%20ready%20guide" target="_blank" rel="noopener">More languages</a>
+  <a class="lb-dl" href="#emergency" data-close>Go to Emergency Safety on this page</a>
  </div>
 </dialog>
 
@@ -258,11 +283,11 @@
 <p>Last reviewed December 21, 2026.</p>
 </div></footer>
 
-<script src="js/i18n.js?v=20261222t"></script>
-<script src="js/app.js?v=20261222t"></script>
-<script src="js/live.js?v=20261222t"></script>
-<script src="js/weather.js?v=20261222t"></script>
-<script src="js/map.js?v=20261222t"></script>
-<script src="js/near.js?v=20261222t"></script>
+<script src="js/i18n.js?v=20261223a"></script>
+<script src="js/app.js?v=20261223a"></script>
+<script src="js/live.js?v=20261223a"></script>
+<script src="js/weather.js?v=20261223a"></script>
+<script src="js/map.js?v=20261223a"></script>
+<script src="js/near.js?v=20261223a"></script>
 </body>
 </html>

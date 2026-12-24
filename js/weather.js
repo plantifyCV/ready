@@ -119,9 +119,15 @@ if (preview) {
   if (previewFlood) setFlood(previewFlood === "advisory" ? "advisory" : "warning", previewFlood === "advisory" ? "Flood Advisory" : "Flood Warning");
   writeLine();
 } else {
+  // Return visits: show the last weather (if under 2 hours old) right away, while the Weather Service answers
+  try {
+    const c = JSON.parse(localStorage.getItem("en-wx") || "null");
+    if (c && Date.now() - c.at < 2 * 3600 * 1000) { lastWx = c.w; show(classify(c.w.text, c.w.day).kind); writeLine(); }
+  } catch (e) {}
   ElNinoLive.on("weather", (w, err) => {
-    if (err || !w) return;           // no data: the hero stays as it is
+    if (err || !w) return;           // no data: the hero stays as it is (or keeps the saved weather)
     lastWx = w; show(classify(w.text, w.day).kind); writeLine();
+    try { localStorage.setItem("en-wx", JSON.stringify({w, at: Date.now()})); } catch (e) {}
   });
   ElNinoLive.on("alerts", (list, err) => {
     if (err || !list) return;

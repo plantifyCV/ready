@@ -172,24 +172,45 @@ $("reset").addEventListener("click", () => { ck.querySelectorAll("input").forEac
 document.querySelectorAll("[data-lightbox]").forEach(btn => btn.addEventListener("click", () => {
   const dlg = $(btn.dataset.lightbox); if (!dlg) return;
   if (inFrame || !dlg.showModal) { const dl = dlg.querySelector(".lb-dl"); if (dl) window.open(dl.href, "_blank", "noopener"); return; }
-  dlg.showModal(); document.documentElement.classList.add("lb-open");
+  dlg.showModal(); document.documentElement.classList.add("lb-open"); dlg.dispatchEvent(new Event("lb-opened"));
   dlg.querySelector(".lb-close").focus();
 }));
 document.querySelectorAll("dialog.lightbox").forEach(dlg => {
-  const view = dlg.querySelector(".lb-view"), imgs = [...view.querySelectorAll("img")], tabs = [...dlg.querySelectorAll("[data-page]")], zoom = dlg.querySelector(".lb-zoom");
+  const view = dlg.querySelector(".lb-view"), tabs = [...dlg.querySelectorAll("[data-page]")], zoom = dlg.querySelector(".lb-zoom");
+  let imgs = [...view.querySelectorAll("img")], cur = 0, count = imgs.length;
+  // Paged guides (data-pages): one <img> that loads p1.jpg, p2.jpg ... from data-dir (data-dir-es on the Spanish page).
+  const paged = dlg.dataset.pages ? +dlg.dataset.pages : 0;
+  const es = I18N.lang === "es", dir = (es && dlg.dataset.dirEs) || dlg.dataset.dir;
+  if (es) dlg.querySelectorAll("[data-href-es]").forEach(a => a.href = a.dataset.hrefEs);
+  if (paged) count = paged;
+  const src = i => `${dir}p${i + 1}.jpg`;
   const setZoom = on => { dlg.classList.toggle("zoomed", on); zoom.setAttribute("aria-pressed", on); zoom.textContent = t(on ? "Fit to screen" : "Zoom in"); };
-  const show = i => { imgs.forEach((im, k) => im.hidden = k !== i); tabs.forEach((t, k) => t.setAttribute("aria-selected", k === i)); setZoom(false); view.scrollTo(0, 0); };
-  tabs.forEach((t, i) => t.onclick = () => show(i));
+  const show = i => {
+    cur = (i + count) % count;
+    if (paged) {
+      const im = imgs[0]; im.src = src(cur); im.alt = t("Page {n} of {total}", {n: cur + 1, total: count});
+      dlg.querySelector(".lb-count").textContent = t("Page {n} of {total}", {n: cur + 1, total: count});
+      if (cur + 1 < count) new Image().src = src(cur + 1);   // get the next page ready
+    } else imgs.forEach((im, k) => im.hidden = k !== cur);
+    tabs.forEach((b, k) => b.setAttribute("aria-selected", k === cur));
+    setZoom(false); view.scrollTo(0, 0);
+  };
+  tabs.forEach((b, i) => b.onclick = () => show(i));
+  if (paged) {
+    dlg.querySelector(".lb-prev").onclick = () => show(cur - 1);
+    dlg.querySelector(".lb-next").onclick = () => show(cur + 1);
+    dlg.addEventListener("lb-opened", () => { if (!imgs[0].getAttribute("src")) show(0); });
+  }
   zoom.onclick = () => setZoom(!dlg.classList.contains("zoomed"));
   imgs.forEach(im => im.addEventListener("click", e => {   // tap the picture to zoom in on that spot
     if (dlg.classList.contains("zoomed")) return;
     const r = im.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
     setZoom(true); requestAnimationFrame(() => view.scrollTo(fx * im.offsetWidth - view.clientWidth / 2, fy * im.offsetHeight - view.clientHeight / 2));
   }));
-  dlg.querySelector("[data-close]").onclick = () => dlg.close();
+  dlg.querySelectorAll("[data-close]").forEach(c => c.addEventListener("click", () => dlg.close()));
   dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });   // tap outside the box
   dlg.addEventListener("close", () => { document.documentElement.classList.remove("lb-open"); setZoom(false); });
-  document.addEventListener("keydown", e => { if (dlg.open && (e.key === "ArrowRight" || e.key === "ArrowLeft")) show(e.key === "ArrowRight" ? 1 : 0); });
+  document.addEventListener("keydown", e => { if (dlg.open && (e.key === "ArrowRight" || e.key === "ArrowLeft")) show(cur + (e.key === "ArrowRight" ? 1 : -1)); });
 });
 
 /* ---------- Dated content (data/status.json) ----------
